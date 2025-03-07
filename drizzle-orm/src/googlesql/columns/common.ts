@@ -23,7 +23,7 @@ import { uniqueKeyName } from '../unique-constraint.ts';
 export interface ReferenceConfig {
 	ref: () => GoogleSqlColumn;
 	actions: {
-		onUpdate?: UpdateDeleteAction;
+		// onUpdate?: UpdateDeleteAction;
 		onDelete?: UpdateDeleteAction;
 	};
 }
@@ -81,9 +81,9 @@ export abstract class GoogleSqlColumnBuilder<
 					const foreignColumn = ref();
 					return { columns: [column], foreignColumns: [foreignColumn] };
 				});
-				if (actions.onUpdate) {
-					builder.onUpdate(actions.onUpdate);
-				}
+				// if (actions.onUpdate) {
+				// 	builder.onUpdate(actions.onUpdate);
+				// }
 				if (actions.onDelete) {
 					builder.onDelete(actions.onDelete);
 				}

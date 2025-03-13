@@ -3104,9 +3104,9 @@ class GoogleSqlModifyColumn extends Convertor {
 			columnDefault = statement.columnDefault
 				? ` DEFAULT ${statement.columnDefault}`
 				: '';
-				// columnAutoincrement = statement.columnAutoIncrement
-				// ? ' AUTO_INCREMENT'
-				// : '';
+			// columnAutoincrement = statement.columnAutoIncrement
+			// ? ' AUTO_INCREMENT'
+			// : '';
 			columnGenerated = statement.columnGenerated
 				? ` AS (${statement.columnGenerated?.as}) ${statement.columnGenerated?.type === 'stored' ? 'STORED' : ''}`
 				: '';

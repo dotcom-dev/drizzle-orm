@@ -134,13 +134,17 @@ jobs:
           tar -xzf package.tgz -C temp_publish
           cd temp_publish/package
           
+          # Modify package.json to use scoped name before publishing
+          jq --arg name "$package_name" '.name = $name' package.json > package.json.tmp
+          mv package.json.tmp package.json
+          
           # Create .npmrc in the package directory
           echo "registry=https://npm.pkg.github.com" > .npmrc
           echo "@dotcom-dev:registry=https://npm.pkg.github.com" >> .npmrc
           echo "//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}" >> .npmrc
           
-          # Publish using npm directly with scope prefix
-          npm publish --registry=https://npm.pkg.github.com --scope=@dotcom-dev --tag next --access restricted
+          # Publish using npm directly
+          npm publish --registry=https://npm.pkg.github.com --tag next --access restricted
           
           echo "GitHub registry (next): \`+ $package_name@$version\`" >> $GITHUB_STEP_SUMMARY
 

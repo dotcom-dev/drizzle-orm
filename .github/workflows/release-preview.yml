@@ -144,7 +144,7 @@ jobs:
           echo "//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}" >> .npmrc
           
           # Publish using npm directly
-          npm publish --registry=https://npm.pkg.github.com --tag next
+          npm publish --registry=https://npm.pkg.github.com --tag next --access public
           
           echo "GitHub registry (next): \`+ $package_name@$version\`" >> $GITHUB_STEP_SUMMARY
 

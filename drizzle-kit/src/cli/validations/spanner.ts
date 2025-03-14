@@ -15,11 +15,11 @@ export type SpannerCredentials = TypeOf<typeof spannerCredentials>;
 
 // TODO: SPANNER - add proper connection issues
 // export const printCliConnectionIssues = (options: any) => {
-	// const { uri, host, database } = options || {};
+// const { uri, host, database } = options || {};
 
-	// if (!uri && (!host || !database)) {
-	// 	console.log(outputs.googlesql.connection.required());
-	// }
+// if (!uri && (!host || !database)) {
+// 	console.log(outputs.googlesql.connection.required());
+// }
 // };
 
 // TODO: SPANNER - add proper connection issues

@@ -42,15 +42,15 @@ import {
 	singlestoreCredentials,
 } from '../validations/singlestore';
 import {
-	printConfigConnectionIssues as printIssuesSqlite,
-	SqliteCredentials,
-	sqliteCredentials,
-} from '../validations/sqlite';
-import {
 	printConfigConnectionIssues as printIssuesSpanner,
 	// SpannerCredentials,
 	spannerCredentials,
 } from '../validations/spanner';
+import {
+	printConfigConnectionIssues as printIssuesSqlite,
+	SqliteCredentials,
+	sqliteCredentials,
+} from '../validations/sqlite';
 
 import { studioCliParams, studioConfig } from '../validations/studio';
 import { error, grey } from '../views';
@@ -451,7 +451,7 @@ export const preparePushConfig = async (
 		);
 		process.exit(1);
 	}
-	
+
 	if (config.dialect === 'googlesql') {
 		console.log(
 			error(

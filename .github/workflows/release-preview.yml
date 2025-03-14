@@ -1,4 +1,4 @@
-name: Internal Release (preview)
+name: Internal Release (RC/next)
 
 on: workflow_dispatch
 
@@ -58,6 +58,9 @@ jobs:
         shell: bash
         working-directory: ${{ matrix.package }}
         run: |
+          # Get original package name from package.json
+          original_package_name="$(jq -r .name package.json)"
+          
           # Prepare package name with scope for GitHub registry
           package_name="@dotcom-dev/${{ matrix.package }}"
           
@@ -65,10 +68,12 @@ jobs:
           original_version="$(jq -r .version package.json)"
           rc_version="${original_version}-rc.$(date +'%Y%m%d%H%M%S')"
           
+          echo "Original package name: $original_package_name"
+          echo "GitHub registry package name: $package_name"
           echo "Original version: $original_version"
           echo "RC version: $rc_version"
           
-          # Update package.json with RC version
+          # Update package.json with RC version only (not changing name)
           jq --arg version "$rc_version" '.version = $version' package.json > package.json.tmp
           mv package.json.tmp package.json
           
@@ -80,25 +85,13 @@ jobs:
           fi
 
           {
+            echo "original_package_name=$original_package_name"
             echo "original_version=$original_version"
             echo "version=$rc_version"
             echo "has_new_release=true"
             echo "changelog_path=$changelogPath"
             echo "package_name=$package_name"
           } >> $GITHUB_OUTPUT
-
-      - name: Update package.json for GitHub registry
-        if: steps.checks.outputs.has_new_release == 'true'
-        working-directory: ${{ matrix.package }}
-        shell: bash
-        run: |
-          # Update package.json to use GitHub registry name format
-          jq '.name = "@dotcom-dev/${{ matrix.package }}"' package.json > package.json.tmp
-          mv package.json.tmp package.json
-          
-          # Add publishConfig to ensure it goes to GitHub registry with next tag
-          jq '.publishConfig = {"registry": "https://npm.pkg.github.com", "access": "restricted", "tag": "next"}' package.json > package.json.tmp
-          mv package.json.tmp package.json
 
       - name: Build
         if: steps.checks.outputs.has_new_release == 'true'
@@ -131,11 +124,24 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           version="${{ steps.checks.outputs.version }}"
+          original_package_name="${{ steps.checks.outputs.original_package_name }}"
           package_name="${{ steps.checks.outputs.package_name }}"
 
-          echo "Publishing $package_name@$version to GitHub registry with tag 'next'"
-          npm run publish -- --tag next
-
+          echo "Publishing $original_package_name as $package_name@$version to GitHub registry with tag 'next'"
+          
+          # Create a temporary directory for publishing
+          mkdir -p temp_publish
+          tar -xzf package.tgz -C temp_publish
+          cd temp_publish/package
+          
+          # Create .npmrc in the package directory
+          echo "registry=https://npm.pkg.github.com" > .npmrc
+          echo "@dotcom-dev:registry=https://npm.pkg.github.com" >> .npmrc
+          echo "//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}" >> .npmrc
+          
+          # Publish using npm directly with scope prefix
+          npm publish --registry=https://npm.pkg.github.com --scope=@dotcom-dev --tag next --access restricted
+          
           echo "GitHub registry (next): \`+ $package_name@$version\`" >> $GITHUB_STEP_SUMMARY
 
       - name: Create GitHub release for ORM package
@@ -150,8 +156,12 @@ jobs:
 
               const version = "${{ steps.checks.outputs.version }}";
               const originalVersion = "${{ steps.checks.outputs.original_version }}";
+              const originalPackageName = "${{ steps.checks.outputs.original_package_name }}";
+              const packageName = "${{ steps.checks.outputs.package_name }}";
               
-              let releaseBody = `# Release Candidate for v${originalVersion}\n\nThis is a pre-release build for testing purposes.`;
+              let releaseBody = `# Release Candidate for ${originalPackageName} v${originalVersion}\n\n`;
+              releaseBody += `This is a pre-release build published to GitHub Packages as \`${packageName}@${version}\` with the \`next\` tag.\n\n`;
+              releaseBody += `To install:\n\`\`\`\nnpm install ${packageName}@next --registry=https://npm.pkg.github.com\n\`\`\``;
               
               const changelogPath = "${{ steps.checks.outputs.changelog_path }}";
               if (changelogPath) {
@@ -167,7 +177,7 @@ jobs:
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 tag_name: `rc-${version}`,
-                name: `Release Candidate ${version}`,
+                name: `RC ${originalPackageName}@${version}`,
                 body: releaseBody,
                 prerelease: true
               });
@@ -195,8 +205,12 @@ jobs:
 
               const version = "${{ steps.checks.outputs.version }}";
               const originalVersion = "${{ steps.checks.outputs.original_version }}";
+              const originalPackageName = "${{ steps.checks.outputs.original_package_name }}";
+              const packageName = "${{ steps.checks.outputs.package_name }}";
               
-              let releaseBody = `# Release Candidate for v${originalVersion}\n\nThis is a pre-release build for testing purposes.`;
+              let releaseBody = `# Release Candidate for ${originalPackageName} v${originalVersion}\n\n`;
+              releaseBody += `This is a pre-release build published to GitHub Packages as \`${packageName}@${version}\` with the \`next\` tag.\n\n`;
+              releaseBody += `To install:\n\`\`\`\nnpm install ${packageName}@next --registry=https://npm.pkg.github.com\n\`\`\``;
               
               const changelogPath = "${{ steps.checks.outputs.changelog_path }}";
               if (changelogPath) {
@@ -212,7 +226,7 @@ jobs:
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 tag_name: `rc-drizzle-kit@${version}`,
-                name: `Release Candidate drizzle-kit@${version}`,
+                name: `RC ${originalPackageName}@${version}`,
                 body: releaseBody,
                 prerelease: true
               });

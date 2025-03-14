@@ -14,6 +14,7 @@ import {
 import chalk from 'chalk';
 import { render } from 'hanji';
 import path, { join } from 'path';
+import { googlesqlSchema, squashGooglesqlScheme } from 'src/serializer/googlesqlSchema';
 import { SingleStoreSchema, singlestoreSchema, squashSingleStoreScheme } from 'src/serializer/singlestoreSchema';
 import { TypeOf } from 'zod';
 import type { CommonSchema } from '../../schemaValidator';
@@ -57,7 +58,6 @@ import {
 	schema,
 } from '../views';
 import { ExportConfig, GenerateConfig } from './utils';
-import { googlesqlSchema, squashGooglesqlScheme } from 'src/serializer/googlesqlSchema';
 
 export type Named = {
 	name: string;

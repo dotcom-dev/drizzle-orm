@@ -8,12 +8,12 @@ import { info } from './cli/views';
 import { assertUnreachable, snapshotVersion } from './global';
 import type { Dialect } from './schemaValidator';
 import { backwardCompatibleGelSchema } from './serializer/gelSchema';
+import { backwardCompatibleGooglesqlSchema } from './serializer/googlesqlSchema';
 import { backwardCompatibleMysqlSchema } from './serializer/mysqlSchema';
 import { backwardCompatiblePgSchema } from './serializer/pgSchema';
 import { backwardCompatibleSingleStoreSchema } from './serializer/singlestoreSchema';
 import { backwardCompatibleSqliteSchema } from './serializer/sqliteSchema';
 import type { ProxyParams } from './serializer/studio';
-import { backwardCompatibleGooglesqlSchema } from './serializer/googlesqlSchema';
 
 export type Proxy = (params: ProxyParams) => Promise<any[]>;
 

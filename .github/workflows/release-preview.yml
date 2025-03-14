@@ -129,15 +129,6 @@ jobs:
 
           echo "Publishing $original_package_name as $package_name@$version to GitHub registry with tag 'next'"
           
-          # Create a temporary directory for publishing
-          mkdir -p temp_publish
-          tar -xzf package.tgz -C temp_publish
-          cd temp_publish/package
-          
-          # Modify package.json to use scoped name before publishing
-          jq --arg name "$package_name" '.name = $name' package.json > package.json.tmp
-          mv package.json.tmp package.json
-          
           # Create .npmrc in the package directory
           echo "registry=https://npm.pkg.github.com" > .npmrc
           echo "@dotcom-dev:registry=https://npm.pkg.github.com" >> .npmrc

@@ -1,4 +1,4 @@
-import { type Connection as CallbackConnection, createPool, type Pool as CallbackPool, type PoolOptions } from 'mysql2';
+import type { Connection as CallbackConnection, Pool as CallbackPool, PoolOptions } from 'mysql2';
 import type { Connection, Pool } from 'mysql2/promise';
 import { entityKind } from '~/entity.ts';
 import { GoogleSqlDatabase } from '~/googlesql/db.ts';
@@ -133,32 +133,36 @@ export function drizzle<
 	$client: TClient;
 } {
 	if (typeof params[0] === 'string') {
-		const connectionString = params[0]!;
-		const instance = createPool({
-			uri: connectionString,
-		});
+		// const connectionString = params[0]!;
+		// const instance = createPool({
+		// 	uri: connectionString,
+		// });
 
-		return construct(instance, params[1]) as any;
+		// return construct(instance, params[1]) as any;
+
+		return drizzle.mock(params[1]) as any;
 	}
 
 	if (isConfig(params[0])) {
-		const { connection, client, ...drizzleConfig } = params[0] as
-			& { connection?: PoolOptions | string; client?: TClient }
-			& SpannerDrizzleConfig<TSchema>;
+		// const { connection, client, ...drizzleConfig } = params[0] as
+		// 	& { connection?: PoolOptions | string; client?: TClient }
+		// 	& SpannerDrizzleConfig<TSchema>;
 
-		if (client) return construct(client, drizzleConfig) as any;
+		// if (client) return construct(client, drizzleConfig) as any;
 
-		const instance = typeof connection === 'string'
-			? createPool({
-				uri: connection,
-			})
-			: createPool(connection!);
-		const db = construct(instance, drizzleConfig);
+		// const instance = typeof connection === 'string'
+		// 	? createPool({
+		// 		uri: connection,
+		// 	})
+		// 	: createPool(connection!);
+		// const db = construct(instance, drizzleConfig);
 
-		return db as any;
+		// return db as any;
+		return drizzle.mock(params[0] as SpannerDrizzleConfig<TSchema>) as any;
 	}
 
-	return construct(params[0] as TClient, params[1] as SpannerDrizzleConfig<TSchema> | undefined) as any;
+	// return construct(params[0] as TClient, params[1] as SpannerDrizzleConfig<TSchema> | undefined) as any;
+	return drizzle.mock(params[1] as SpannerDrizzleConfig<TSchema>) as any;
 }
 
 export namespace drizzle {

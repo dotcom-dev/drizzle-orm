@@ -1,4 +1,4 @@
-import type { ResultSetHeader } from 'mysql2/promise';
+import type { ResultSetHeader } from './db.temp-types.ts';
 import { entityKind } from '~/entity.ts';
 import type { TypedQueryBuilder } from '~/query-builders/query-builder.ts';
 import type { ExtractTablesWithRelations, RelationalSchemaConfig, TablesRelationalConfig } from '~/relations.ts';
@@ -488,7 +488,7 @@ export class GoogleSqlDatabase<
 	}
 }
 
-export type MySQLWithReplicas<Q> = Q & { $primary: Q };
+export type GoogleSQLWithReplicas<Q> = Q & { $primary: Q };
 
 export const withReplicas = <
 	HKT extends GoogleSqlQueryResultHKT,
@@ -505,7 +505,7 @@ export const withReplicas = <
 	primary: Q,
 	replicas: [Q, ...Q[]],
 	getReplica: (replicas: Q[]) => Q = () => replicas[Math.floor(Math.random() * replicas.length)]!,
-): MySQLWithReplicas<Q> => {
+): GoogleSQLWithReplicas<Q> => {
 	const select: Q['select'] = (...args: []) => getReplica(replicas).select(...args);
 	const selectDistinct: Q['selectDistinct'] = (...args: []) => getReplica(replicas).selectDistinct(...args);
 	const $count: Q['$count'] = (...args: [any]) => getReplica(replicas).$count(...args);

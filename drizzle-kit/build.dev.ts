@@ -22,7 +22,7 @@ esbuild.buildSync({
 	format: 'cjs',
 	target: 'node16',
 	platform: 'node',
-	external: ['drizzle-orm', 'esbuild', ...driversPackages],
+	external: ['@dotcom-dev/drizzle-orm', 'esbuild', ...driversPackages],
 	banner: {
 		js: `#!/usr/bin/env -S node --loader @esbuild-kit/esm-loader --no-warnings`,
 	},
@@ -40,7 +40,7 @@ esbuild.buildSync({
 		'json-diff',
 		'glob',
 		'esbuild',
-		'drizzle-orm',
+		'@dotcom-dev/drizzle-orm',
 		...driversPackages,
 	],
 	banner: {

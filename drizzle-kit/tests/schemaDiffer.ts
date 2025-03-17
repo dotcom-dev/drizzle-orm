@@ -1,9 +1,9 @@
 import { PGlite } from '@electric-sql/pglite';
 import { Client } from '@libsql/client/.';
 import { Database } from 'better-sqlite3';
-import { is } from 'drizzle-orm';
-import { GoogleSqlSchema, GoogleSqlTable, GoogleSqlView } from 'drizzle-orm/googlesql';
-import { MySqlSchema, MySqlTable, MySqlView } from 'drizzle-orm/mysql-core';
+import { is } from '@dotcom-dev/drizzle-orm';
+import { GoogleSqlSchema, GoogleSqlTable, GoogleSqlView } from '@dotcom-dev/drizzle-orm/googlesql';
+import { MySqlSchema, MySqlTable, MySqlView } from '@dotcom-dev/drizzle-orm/mysql-core';
 import {
 	getMaterializedViewConfig,
 	isPgEnum,
@@ -18,9 +18,9 @@ import {
 	PgSequence,
 	PgTable,
 	PgView,
-} from 'drizzle-orm/pg-core';
-import { SingleStoreSchema, SingleStoreTable } from 'drizzle-orm/singlestore-core';
-import { SQLiteTable, SQLiteView } from 'drizzle-orm/sqlite-core';
+} from '@dotcom-dev/drizzle-orm/pg-core';
+import { SingleStoreSchema, SingleStoreTable } from '@dotcom-dev/drizzle-orm/singlestore-core';
+import { SQLiteTable, SQLiteView } from '@dotcom-dev/drizzle-orm/sqlite-core';
 import * as fs from 'fs';
 import { type Client as GelClient } from 'gel';
 import { Connection } from 'mysql2/promise';

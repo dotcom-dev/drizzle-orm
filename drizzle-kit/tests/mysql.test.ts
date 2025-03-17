@@ -1,4 +1,4 @@
-import { sql } from 'drizzle-orm';
+import { sql } from '@dotcom-dev/drizzle-orm';
 import {
 	foreignKey,
 	index,
@@ -13,7 +13,7 @@ import {
 	unique,
 	uniqueIndex,
 	varchar,
-} from 'drizzle-orm/mysql-core';
+} from '@dotcom-dev/drizzle-orm/mysql-core';
 import { expect, test } from 'vitest';
 import { diffTestSchemasMysql } from './schemaDiffer';
 

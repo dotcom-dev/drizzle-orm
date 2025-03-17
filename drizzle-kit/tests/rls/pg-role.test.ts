@@ -1,4 +1,4 @@
-import { pgRole } from 'drizzle-orm/pg-core';
+import { pgRole } from '@dotcom-dev/drizzle-orm/pg-core';
 import { diffTestSchemas } from 'tests/schemaDiffer';
 import { expect, test } from 'vitest';
 

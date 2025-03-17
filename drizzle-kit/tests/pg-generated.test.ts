@@ -1,7 +1,7 @@
 // test cases
 
-import { SQL, sql } from 'drizzle-orm';
-import { integer, pgTable, text } from 'drizzle-orm/pg-core';
+import { SQL, sql } from '@dotcom-dev/drizzle-orm';
+import { integer, pgTable, text } from '@dotcom-dev/drizzle-orm/pg-core';
 import { expect, test } from 'vitest';
 import { diffTestSchemas } from './schemaDiffer';
 

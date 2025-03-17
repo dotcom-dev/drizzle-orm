@@ -1,5 +1,5 @@
-import { is } from 'drizzle-orm';
-import { AnySingleStoreTable, SingleStoreTable } from 'drizzle-orm/singlestore-core';
+import { is } from '@dotcom-dev/drizzle-orm';
+import { AnySingleStoreTable, SingleStoreTable } from '@dotcom-dev/drizzle-orm/singlestore-core';
 import { safeRegister } from '../cli/commands/utils';
 
 export const prepareFromExports = (exports: Record<string, unknown>) => {

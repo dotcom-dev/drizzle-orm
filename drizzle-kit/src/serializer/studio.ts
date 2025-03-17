@@ -12,15 +12,15 @@ import {
 	One,
 	Relations,
 	TablesRelationalConfig,
-} from 'drizzle-orm';
-import { AnyMySqlTable, getTableConfig as mysqlTableConfig, MySqlTable } from 'drizzle-orm/mysql-core';
-import { AnyPgTable, getTableConfig as pgTableConfig, PgTable } from 'drizzle-orm/pg-core';
+} from '@dotcom-dev/drizzle-orm';
+import { AnyMySqlTable, getTableConfig as mysqlTableConfig, MySqlTable } from '@dotcom-dev/drizzle-orm/mysql-core';
+import { AnyPgTable, getTableConfig as pgTableConfig, PgTable } from '@dotcom-dev/drizzle-orm/pg-core';
 import {
 	AnySingleStoreTable,
 	getTableConfig as singlestoreTableConfig,
 	SingleStoreTable,
-} from 'drizzle-orm/singlestore-core';
-import { AnySQLiteTable, getTableConfig as sqliteTableConfig, SQLiteTable } from 'drizzle-orm/sqlite-core';
+} from '@dotcom-dev/drizzle-orm/singlestore-core';
+import { AnySQLiteTable, getTableConfig as sqliteTableConfig, SQLiteTable } from '@dotcom-dev/drizzle-orm/sqlite-core';
 import fs from 'fs';
 import { Hono } from 'hono';
 import { compress } from 'hono/compress';

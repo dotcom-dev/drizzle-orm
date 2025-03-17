@@ -1,5 +1,5 @@
 import chalk from 'chalk';
-import { getTableName, is, SQL } from 'drizzle-orm';
+import { getTableName, is, SQL } from '@dotcom-dev/drizzle-orm';
 import {
 	AnyMySqlTable,
 	getTableConfig,
@@ -9,7 +9,7 @@ import {
 	MySqlView,
 	type PrimaryKey as PrimaryKeyORM,
 	uniqueKeyName,
-} from 'drizzle-orm/mysql-core';
+} from '@dotcom-dev/drizzle-orm/mysql-core';
 import { RowDataPacket } from 'mysql2/promise';
 import { CasingType } from 'src/cli/validations/common';
 import { withStyle } from '../cli/validations/outputs';

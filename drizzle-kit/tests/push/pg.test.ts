@@ -32,9 +32,9 @@ import {
 	uniqueIndex,
 	uuid,
 	varchar,
-} from 'drizzle-orm/pg-core';
-import { drizzle } from 'drizzle-orm/pglite';
-import { eq, SQL, sql } from 'drizzle-orm/sql';
+} from '@dotcom-dev/drizzle-orm/pg-core';
+import { drizzle } from '@dotcom-dev/drizzle-orm/pglite';
+import { eq, SQL, sql } from '@dotcom-dev/drizzle-orm/sql';
 import { pgSuggestions } from 'src/cli/commands/pgPushUtils';
 import { diffTestSchemas, diffTestSchemasPush } from 'tests/schemaDiffer';
 import { expect, test } from 'vitest';

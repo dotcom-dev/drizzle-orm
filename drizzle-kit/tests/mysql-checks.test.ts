@@ -1,5 +1,5 @@
-import { sql } from 'drizzle-orm';
-import { check, int, mysqlTable, serial, varchar } from 'drizzle-orm/mysql-core';
+import { sql } from '@dotcom-dev/drizzle-orm';
+import { check, int, mysqlTable, serial, varchar } from '@dotcom-dev/drizzle-orm/mysql-core';
 import { expect, test } from 'vitest';
 import { diffTestSchemasMysql } from './schemaDiffer';
 

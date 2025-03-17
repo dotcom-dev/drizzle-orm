@@ -1,5 +1,5 @@
-import { sql } from 'drizzle-orm';
-import { integer, pgMaterializedView, pgSchema, pgTable, pgView } from 'drizzle-orm/pg-core';
+import { sql } from '@dotcom-dev/drizzle-orm';
+import { integer, pgMaterializedView, pgSchema, pgTable, pgView } from '@dotcom-dev/drizzle-orm/pg-core';
 import { expect, test } from 'vitest';
 import { diffTestSchemas } from './schemaDiffer';
 

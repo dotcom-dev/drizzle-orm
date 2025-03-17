@@ -1,5 +1,5 @@
 import chalk from 'chalk';
-import { getTableName, is, SQL } from 'drizzle-orm';
+import { getTableName, is, SQL } from '@dotcom-dev/drizzle-orm';
 import {
 	AnySQLiteTable,
 	getTableConfig,
@@ -9,7 +9,7 @@ import {
 	SQLiteSyncDialect,
 	SQLiteView,
 	uniqueKeyName,
-} from 'drizzle-orm/sqlite-core';
+} from '@dotcom-dev/drizzle-orm/sqlite-core';
 import { CasingType } from 'src/cli/validations/common';
 import { withStyle } from '../cli/validations/outputs';
 import type { IntrospectStage, IntrospectStatus } from '../cli/views';

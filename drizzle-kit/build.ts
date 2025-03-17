@@ -32,7 +32,7 @@ esbuild.buildSync({
 		'json-diff',
 		'glob',
 		'esbuild',
-		'drizzle-orm',
+		'@dotcom-dev/drizzle-orm',
 		...driversPackages,
 	],
 	banner: {
@@ -52,7 +52,7 @@ esbuild.buildSync({
 		'json-diff',
 		'glob',
 		'esbuild',
-		'drizzle-orm',
+		'@dotcom-dev/drizzle-orm',
 		...driversPackages,
 	],
 	banner: {
@@ -72,7 +72,7 @@ esbuild.buildSync({
 	},
 	external: [
 		'esbuild',
-		'drizzle-orm',
+		'@dotcom-dev/drizzle-orm',
 		...driversPackages,
 	],
 	banner: {

@@ -1,5 +1,5 @@
 import { PGlite } from '@electric-sql/pglite';
-import { SQL, sql } from 'drizzle-orm';
+import { SQL, sql } from '@dotcom-dev/drizzle-orm';
 import {
 	bigint,
 	bigserial,
@@ -33,7 +33,7 @@ import {
 	timestamp,
 	uuid,
 	varchar,
-} from 'drizzle-orm/pg-core';
+} from '@dotcom-dev/drizzle-orm/pg-core';
 import fs from 'fs';
 import { introspectPgToFile } from 'tests/schemaDiffer';
 import { expect, test } from 'vitest';

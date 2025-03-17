@@ -1,4 +1,4 @@
-import { googlesqlSchema, googlesqlTable } from 'drizzle-orm/googlesql';
+import { googlesqlSchema, googlesqlTable } from '@dotcom-dev/drizzle-orm/googlesql';
 import { expect, test } from 'vitest';
 import { diffTestSchemasGooglesql } from './schemaDiffer';
 

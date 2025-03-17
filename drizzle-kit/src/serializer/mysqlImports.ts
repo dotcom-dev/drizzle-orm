@@ -1,5 +1,5 @@
-import { is } from 'drizzle-orm';
-import { AnyMySqlTable, MySqlTable, MySqlView } from 'drizzle-orm/mysql-core';
+import { is } from '@dotcom-dev/drizzle-orm';
+import { AnyMySqlTable, MySqlTable, MySqlView } from '@dotcom-dev/drizzle-orm/mysql-core';
 import { safeRegister } from '../cli/commands/utils';
 
 export const prepareFromExports = (exports: Record<string, unknown>) => {

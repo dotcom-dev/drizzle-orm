@@ -1,5 +1,5 @@
-import { SQL, sql } from 'drizzle-orm';
-import { googlesqlTable, int64, string } from 'drizzle-orm/googlesql';
+import { SQL, sql } from '@dotcom-dev/drizzle-orm';
+import { googlesqlTable, int64, string } from '@dotcom-dev/drizzle-orm/googlesql';
 import { expect, test } from 'vitest';
 import { diffTestSchemasGooglesql } from './schemaDiffer';
 

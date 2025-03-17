@@ -1,6 +1,6 @@
 import { createClient } from '@libsql/client';
 import chalk from 'chalk';
-import { sql } from 'drizzle-orm';
+import { sql } from '@dotcom-dev/drizzle-orm';
 import {
 	blob,
 	check,
@@ -15,7 +15,7 @@ import {
 	sqliteView,
 	text,
 	uniqueIndex,
-} from 'drizzle-orm/sqlite-core';
+} from '@dotcom-dev/drizzle-orm/sqlite-core';
 import { diffTestSchemasPushLibSQL } from 'tests/schemaDiffer';
 import { expect, test } from 'vitest';
 

@@ -1,4 +1,4 @@
-import { pgSchema } from 'drizzle-orm/pg-core';
+import { pgSchema } from '@dotcom-dev/drizzle-orm/pg-core';
 import { expect, test } from 'vitest';
 import { diffTestSchemas } from './schemaDiffer';
 

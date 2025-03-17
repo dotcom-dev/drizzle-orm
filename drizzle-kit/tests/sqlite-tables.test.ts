@@ -1,4 +1,4 @@
-import { sql } from 'drizzle-orm';
+import { sql } from '@dotcom-dev/drizzle-orm';
 import {
 	AnySQLiteColumn,
 	foreignKey,
@@ -9,7 +9,7 @@ import {
 	text,
 	unique,
 	uniqueIndex,
-} from 'drizzle-orm/sqlite-core';
+} from '@dotcom-dev/drizzle-orm/sqlite-core';
 import { expect, test } from 'vitest';
 import { diffTestSchemasSqlite } from './schemaDiffer';
 

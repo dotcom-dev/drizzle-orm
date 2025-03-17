@@ -1,4 +1,4 @@
-import { sql } from 'drizzle-orm';
+import { sql } from '@dotcom-dev/drizzle-orm';
 import {
 	index,
 	int,
@@ -9,7 +9,7 @@ import {
 	singlestoreTable,
 	text,
 	uniqueIndex,
-} from 'drizzle-orm/singlestore-core';
+} from '@dotcom-dev/drizzle-orm/singlestore-core';
 import { expect, test } from 'vitest';
 import { diffTestSchemasSingleStore } from './schemaDiffer';
 

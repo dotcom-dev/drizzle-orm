@@ -1,4 +1,4 @@
-import { is } from 'drizzle-orm';
+import { is } from '@dotcom-dev/drizzle-orm';
 import {
 	AnyPgTable,
 	isPgEnum,
@@ -13,7 +13,7 @@ import {
 	PgSequence,
 	PgTable,
 	PgView,
-} from 'drizzle-orm/pg-core';
+} from '@dotcom-dev/drizzle-orm/pg-core';
 import { safeRegister } from '../cli/commands/utils';
 
 export const prepareFromExports = (exports: Record<string, unknown>) => {

@@ -1,4 +1,4 @@
-import { singlestoreSchema, singlestoreTable } from 'drizzle-orm/singlestore-core';
+import { singlestoreSchema, singlestoreTable } from '@dotcom-dev/drizzle-orm/singlestore-core';
 import { expect, test } from 'vitest';
 import { diffTestSchemasSingleStore } from './schemaDiffer';
 

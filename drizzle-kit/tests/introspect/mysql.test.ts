@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import Docker from 'dockerode';
-import { SQL, sql } from 'drizzle-orm';
+import { SQL, sql } from '@dotcom-dev/drizzle-orm';
 import {
 	bigint,
 	char,
@@ -18,7 +18,7 @@ import {
 	text,
 	tinyint,
 	varchar,
-} from 'drizzle-orm/mysql-core';
+} from '@dotcom-dev/drizzle-orm/mysql-core';
 import * as fs from 'fs';
 import getPort from 'get-port';
 import { Connection, createConnection } from 'mysql2/promise';

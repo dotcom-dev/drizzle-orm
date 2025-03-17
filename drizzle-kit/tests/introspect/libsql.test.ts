@@ -1,6 +1,6 @@
 import { createClient } from '@libsql/client';
-import { sql } from 'drizzle-orm';
-import { int, sqliteTable, sqliteView } from 'drizzle-orm/sqlite-core';
+import { sql } from '@dotcom-dev/drizzle-orm';
+import { int, sqliteTable, sqliteView } from '@dotcom-dev/drizzle-orm/sqlite-core';
 import fs from 'fs';
 import { introspectLibSQLToFile, introspectMySQLToFile, introspectSQLiteToFile } from 'tests/schemaDiffer';
 import { expect, test } from 'vitest';

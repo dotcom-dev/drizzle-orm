@@ -1,5 +1,5 @@
-import { sql } from 'drizzle-orm';
-import { check, integer, pgTable, serial, varchar } from 'drizzle-orm/pg-core';
+import { sql } from '@dotcom-dev/drizzle-orm';
+import { check, integer, pgTable, serial, varchar } from '@dotcom-dev/drizzle-orm/pg-core';
 import { JsonCreateTableStatement } from 'src/jsonStatements';
 import { expect, test } from 'vitest';
 import { diffTestSchemas } from './schemaDiffer';

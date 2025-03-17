@@ -1,5 +1,5 @@
 import chalk from 'chalk';
-import { getTableName, is, SQL } from 'drizzle-orm';
+import { getTableName, is, SQL } from '@dotcom-dev/drizzle-orm';
 import {
 	AnyGelTable,
 	GelColumn,
@@ -14,7 +14,7 @@ import {
 	getTableConfig,
 	getViewConfig,
 	IndexedColumn,
-} from 'drizzle-orm/gel-core';
+} from '@dotcom-dev/drizzle-orm/gel-core';
 import { CasingType } from 'src/cli/validations/common';
 import { IntrospectStage, IntrospectStatus } from 'src/cli/views';
 import { vectorOps } from 'src/extensions/vector';

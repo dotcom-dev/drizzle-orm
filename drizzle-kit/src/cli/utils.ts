@@ -6,7 +6,7 @@ export const assertExists = (it?: any) => {
 };
 
 export const ormVersionGt = async (version: string) => {
-	const { npmVersion } = await import('drizzle-orm/version');
+	const { npmVersion } = await import('@dotcom-dev/drizzle-orm/version');
 	if (!semver.gte(npmVersion, version)) {
 		return false;
 	}
@@ -77,9 +77,9 @@ export const assertEitherPackage = async (
 const requiredApiVersion = 10;
 export const assertOrmCoreVersion = async () => {
 	try {
-		const { compatibilityVersion } = await import('drizzle-orm/version');
+		const { compatibilityVersion } = await import('@dotcom-dev/drizzle-orm/version');
 
-		await import('drizzle-orm/relations');
+		await import('@dotcom-dev/drizzle-orm/relations');
 
 		if (compatibilityVersion && compatibilityVersion === requiredApiVersion) {
 			return;
@@ -103,7 +103,7 @@ export const assertOrmCoreVersion = async () => {
 export const ormCoreVersions = async () => {
 	try {
 		const { compatibilityVersion, npmVersion } = await import(
-			'drizzle-orm/version'
+			'@dotcom-dev/drizzle-orm/version'
 		);
 		return { compatibilityVersion, npmVersion };
 	} catch (e) {

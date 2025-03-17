@@ -1,5 +1,5 @@
-import { sql } from 'drizzle-orm';
-import { check, int, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { sql } from '@dotcom-dev/drizzle-orm';
+import { check, int, sqliteTable, text } from '@dotcom-dev/drizzle-orm/sqlite-core';
 import { expect, test } from 'vitest';
 import { diffTestSchemasSqlite } from './schemaDiffer';
 

@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import Docker from 'dockerode';
-import { SQL, sql } from 'drizzle-orm';
+import { SQL, sql } from '@dotcom-dev/drizzle-orm';
 import {
 	bigint,
 	binary,
@@ -25,7 +25,7 @@ import {
 	varbinary,
 	varchar,
 	year,
-} from 'drizzle-orm/mysql-core';
+} from '@dotcom-dev/drizzle-orm/mysql-core';
 import getPort from 'get-port';
 import { Connection, createConnection } from 'mysql2/promise';
 import { diffTestSchemasMysql, diffTestSchemasPushMysql } from 'tests/schemaDiffer';

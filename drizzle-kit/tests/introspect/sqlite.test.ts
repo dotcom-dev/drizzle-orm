@@ -1,6 +1,6 @@
 import Database from 'better-sqlite3';
-import { SQL, sql } from 'drizzle-orm';
-import { check, int, sqliteTable, sqliteView, text } from 'drizzle-orm/sqlite-core';
+import { SQL, sql } from '@dotcom-dev/drizzle-orm';
+import { check, int, sqliteTable, sqliteView, text } from '@dotcom-dev/drizzle-orm/sqlite-core';
 import * as fs from 'fs';
 import { introspectSQLiteToFile } from 'tests/schemaDiffer';
 import { expect, test } from 'vitest';

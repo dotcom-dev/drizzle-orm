@@ -6,8 +6,8 @@
 // 6. drop stored/virtual expression -> supported with drop+add column
 // 7. alter generated expession -> stored not supported, virtual supported
 
-import { SQL, sql } from 'drizzle-orm';
-import { int, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { SQL, sql } from '@dotcom-dev/drizzle-orm';
+import { int, sqliteTable, text } from '@dotcom-dev/drizzle-orm/sqlite-core';
 import { expect, test } from 'vitest';
 import { diffTestSchemasSqlite } from './schemaDiffer';
 

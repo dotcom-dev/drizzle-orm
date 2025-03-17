@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unsafe-argument */
-import { toCamelCase } from 'drizzle-orm/casing';
+import { toCamelCase } from '@dotcom-dev/drizzle-orm/casing';
 import './@types/utils';
 import type { Casing } from './cli/validations/common';
 import { assertUnreachable } from './global';
@@ -326,7 +326,7 @@ export const schemaToTypeScript = (
 		uniqueMySqlImports.join(
 			', ',
 		)
-	} } from "drizzle-orm/mysql-core"\nimport { sql } from "drizzle-orm"\n\n`;
+	} } from "@dotcom-dev/drizzle-orm/mysql-core"\nimport { sql } from "@dotcom-dev/drizzle-orm"\n\n`;
 
 	let decalrations = '';
 	decalrations += tableStatements.join('\n\n');

@@ -1,5 +1,5 @@
 import Docker from 'dockerode';
-import { drizzle, GelJsDatabase } from 'drizzle-orm/gel';
+import { drizzle, GelJsDatabase } from '@dotcom-dev/drizzle-orm/gel';
 import fs from 'fs';
 import createClient, { type Client } from 'gel';
 import getPort from 'get-port';

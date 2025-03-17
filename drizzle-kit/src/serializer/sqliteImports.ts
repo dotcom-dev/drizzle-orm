@@ -1,5 +1,5 @@
-import { is } from 'drizzle-orm';
-import { AnySQLiteTable, SQLiteTable, SQLiteView } from 'drizzle-orm/sqlite-core';
+import { is } from '@dotcom-dev/drizzle-orm';
+import { AnySQLiteTable, SQLiteTable, SQLiteView } from '@dotcom-dev/drizzle-orm/sqlite-core';
 import { safeRegister } from '../cli/commands/utils';
 
 export const prepareFromExports = (exports: Record<string, unknown>) => {

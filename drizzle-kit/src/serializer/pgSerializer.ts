@@ -1,5 +1,5 @@
 import chalk from 'chalk';
-import { getTableName, is, SQL } from 'drizzle-orm';
+import { getTableName, is, SQL } from '@dotcom-dev/drizzle-orm';
 import {
 	AnyPgTable,
 	getMaterializedViewConfig,
@@ -17,7 +17,7 @@ import {
 	PgSequence,
 	PgView,
 	uniqueKeyName,
-} from 'drizzle-orm/pg-core';
+} from '@dotcom-dev/drizzle-orm/pg-core';
 import { CasingType } from 'src/cli/validations/common';
 import { vectorOps } from 'src/extensions/vector';
 import { withStyle } from '../cli/validations/outputs';

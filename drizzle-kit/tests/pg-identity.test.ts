@@ -1,4 +1,4 @@
-import { integer, pgSequence, pgTable } from 'drizzle-orm/pg-core';
+import { integer, pgSequence, pgTable } from '@dotcom-dev/drizzle-orm/pg-core';
 import { expect, test } from 'vitest';
 import { diffTestSchemas } from './schemaDiffer';
 

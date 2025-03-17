@@ -10,7 +10,7 @@ import {
 	text,
 	timestamp,
 	uuid,
-} from 'drizzle-orm/pg-core';
+} from '@dotcom-dev/drizzle-orm/pg-core';
 import { expect, test } from 'vitest';
 import { diffTestSchemas } from './schemaDiffer';
 

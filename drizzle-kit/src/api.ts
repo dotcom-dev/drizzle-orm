@@ -1,8 +1,8 @@
 import { randomUUID } from 'crypto';
-import { LibSQLDatabase } from 'drizzle-orm/libsql';
-import type { MySql2Database } from 'drizzle-orm/mysql2';
-import { PgDatabase } from 'drizzle-orm/pg-core';
-import { SingleStoreDriverDatabase } from 'drizzle-orm/singlestore';
+import { LibSQLDatabase } from '@dotcom-dev/drizzle-orm/libsql';
+import type { MySql2Database } from '@dotcom-dev/drizzle-orm/mysql2';
+import { PgDatabase } from '@dotcom-dev/drizzle-orm/pg-core';
+import { SingleStoreDriverDatabase } from '@dotcom-dev/drizzle-orm/singlestore';
 import {
 	columnsResolver,
 	enumsResolver,
@@ -114,7 +114,7 @@ export const pushSchema = async (
 	extensionsFilters?: Config['extensionsFilters'],
 ) => {
 	const { applyPgSnapshotsDiff } = await import('./snapshotsDiffer');
-	const { sql } = await import('drizzle-orm');
+	const { sql } = await import('@dotcom-dev/drizzle-orm');
 	const filters = (tablesFilter ?? []).concat(
 		getTablesFilterByExtensions({ extensionsFilters, dialect: 'postgresql' }),
 	);
@@ -223,7 +223,7 @@ export const pushSQLiteSchema = async (
 	drizzleInstance: LibSQLDatabase<any>,
 ) => {
 	const { applySqliteSnapshotsDiff } = await import('./snapshotsDiffer');
-	const { sql } = await import('drizzle-orm');
+	const { sql } = await import('@dotcom-dev/drizzle-orm');
 
 	const db: SQLiteDB = {
 		query: async (query: string, params?: any[]) => {
@@ -336,7 +336,7 @@ export const pushMySQLSchema = async (
 	const { mysqlPushIntrospect } = await import(
 		'./cli/commands/mysqlIntrospect'
 	);
-	const { sql } = await import('drizzle-orm');
+	const { sql } = await import('@dotcom-dev/drizzle-orm');
 
 	const db: DB = {
 		query: async (query: string, params?: any[]) => {
@@ -442,7 +442,7 @@ export const pushSingleStoreSchema = async (
 	const { singlestorePushIntrospect } = await import(
 		'./cli/commands/singlestoreIntrospect'
 	);
-	const { sql } = await import('drizzle-orm');
+	const { sql } = await import('@dotcom-dev/drizzle-orm');
 
 	const db: DB = {
 		query: async (query: string) => {

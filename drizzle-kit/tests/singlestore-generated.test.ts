@@ -1,5 +1,5 @@
-import { SQL, sql } from 'drizzle-orm';
-import { int, singlestoreTable, text } from 'drizzle-orm/singlestore-core';
+import { SQL, sql } from '@dotcom-dev/drizzle-orm';
+import { int, singlestoreTable, text } from '@dotcom-dev/drizzle-orm/singlestore-core';
 import { expect, test } from 'vitest';
 import { diffTestSchemasSingleStore } from './schemaDiffer';
 

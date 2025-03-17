@@ -1,5 +1,5 @@
 import chalk from 'chalk';
-import { getTableName, is, SQL } from 'drizzle-orm';
+import { getTableName, is, SQL } from '@dotcom-dev/drizzle-orm';
 import {
 	AnyGoogleSqlTable,
 	getTableConfig,
@@ -8,7 +8,7 @@ import {
 	GoogleSqlDialect,
 	GoogleSqlView,
 	type PrimaryKey as PrimaryKeyORM,
-} from 'drizzle-orm/googlesql';
+} from '@dotcom-dev/drizzle-orm/googlesql';
 import { CasingType } from 'src/cli/validations/common';
 import { withStyle } from '../cli/validations/outputs';
 import { IntrospectStage, IntrospectStatus } from '../cli/views';

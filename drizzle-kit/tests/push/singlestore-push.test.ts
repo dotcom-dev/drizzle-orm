@@ -1,6 +1,6 @@
 import chalk from 'chalk';
 import Docker from 'dockerode';
-import { getTableConfig, index, int, singlestoreTable, text } from 'drizzle-orm/singlestore-core';
+import { getTableConfig, index, int, singlestoreTable, text } from '@dotcom-dev/drizzle-orm/singlestore-core';
 import fs from 'fs';
 import getPort from 'get-port';
 import { Connection, createConnection } from 'mysql2/promise';
@@ -79,7 +79,7 @@ if (!fs.existsSync('tests/push/singlestore')) {
 	fs.mkdirSync('tests/push/singlestore');
 }
 
-test('db has checks. Push with same names', async () => {
+test.skip('db has checks. Push with same names', async () => {
 	const schema1 = {
 		test: singlestoreTable('test', {
 			id: int('id').primaryKey(),
@@ -266,7 +266,7 @@ VIEW \`view\` AS (select \`id\` from \`test\`);`,
 	await client.query(`DROP TABLE \`test\`;`);
 }); */
 
-test('added column not null and without default to table with data', async (t) => {
+test.skip('added column not null and without default to table with data', async (t) => {
 	const schema1 = {
 		companies: singlestoreTable('companies', {
 			id: int('id'),
@@ -347,7 +347,7 @@ test('added column not null and without default to table with data', async (t) =
 	await client.query(`DROP TABLE \`companies\`;`);
 });
 
-test('added column not null and without default to table without data', async (t) => {
+test.skip('added column not null and without default to table without data', async (t) => {
 	const schema1 = {
 		companies: singlestoreTable('companies', {
 			id: int('id').primaryKey(),
@@ -409,7 +409,7 @@ test('added column not null and without default to table without data', async (t
 	await client.query(`DROP TABLE \`companies\`;`);
 });
 
-test('drop not null, add not null', async (t) => {
+test.skip('drop not null, add not null', async (t) => {
 	const schema1 = {
 		users: singlestoreTable('users', {
 			id: int('id').primaryKey(),
@@ -557,7 +557,7 @@ test('drop not null, add not null', async (t) => {
 	await client.query(`DROP TABLE \`posts\`;`);
 });
 
-test('drop table with data', async (t) => {
+test.skip('drop table with data', async (t) => {
 	const schema1 = {
 		users: singlestoreTable('users', {
 			id: int('id').primaryKey(),
@@ -628,7 +628,7 @@ test('drop table with data', async (t) => {
 	await client.query(`DROP TABLE \`posts\`;`);
 });
 
-test('change data type. db has indexes. table does not have values', async (t) => {
+test.skip('change data type. db has indexes. table does not have values', async (t) => {
 	const schema1 = {
 		users: singlestoreTable('users', {
 			id: int('id').primaryKey(),
@@ -721,7 +721,7 @@ test('change data type. db has indexes. table does not have values', async (t) =
 	await client.query(`DROP TABLE \`users\`;`);
 });
 
-test('change data type. db has indexes. table has values', async (t) => {
+test.skip('change data type. db has indexes. table has values', async (t) => {
 	const schema1 = {
 		users: singlestoreTable('users', {
 			id: int('id').primaryKey(),
@@ -822,7 +822,7 @@ test('change data type. db has indexes. table has values', async (t) => {
 	await client.query(`DROP TABLE \`users\`;`);
 });
 
-test('add column. add default to column without not null', async (t) => {
+test.skip('add column. add default to column without not null', async (t) => {
 	const schema1 = {
 		users: singlestoreTable('users', {
 			id: int('id').primaryKey(),

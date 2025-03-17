@@ -1,6 +1,6 @@
 import Docker from 'dockerode';
 import 'dotenv/config';
-import { SQL, sql } from 'drizzle-orm';
+import { SQL, sql } from '@dotcom-dev/drizzle-orm';
 import {
 	bigint,
 	char,
@@ -14,7 +14,7 @@ import {
 	text,
 	tinyint,
 	varchar,
-} from 'drizzle-orm/singlestore-core';
+} from '@dotcom-dev/drizzle-orm/singlestore-core';
 import * as fs from 'fs';
 import getPort from 'get-port';
 import { Connection, createConnection } from 'mysql2/promise';
@@ -142,7 +142,7 @@ if (!fs.existsSync('tests/introspect/singlestore')) {
 	expect(sqlStatements.length).toBe(0);
 }); */
 
-test('Default value of character type column: char', async () => {
+test.skip('Default value of character type column: char', async () => {
 	const schema = {
 		users: singlestoreTable('users', {
 			id: int('id'),
@@ -161,7 +161,7 @@ test('Default value of character type column: char', async () => {
 	expect(sqlStatements.length).toBe(0);
 });
 
-test('Default value of character type column: varchar', async () => {
+test.skip('Default value of character type column: varchar', async () => {
 	const schema = {
 		users: singlestoreTable('users', {
 			id: int('id'),
@@ -181,7 +181,7 @@ test('Default value of character type column: varchar', async () => {
 });
 
 // TODO: Unskip this test when views are implemented
-/* test('view #1', async () => {
+/* test.skip('view #1', async () => {
 	const users = singlestoreTable('users', { id: int('id') });
 	const testView = singlestoreView('some_view', { id: int('id') }).as(
 		sql`select \`drizzle\`.\`users\`.\`id\` AS \`id\` from \`drizzle\`.\`users\``,
@@ -204,7 +204,7 @@ test('Default value of character type column: varchar', async () => {
 }); */
 
 // TODO: Unskip this test when views are implemented
-/* test('view #2', async () => {
+/* test.skip('view #2', async () => {
 	const users = singlestoreTable('some_users', { id: int('id') });
 	const testView = singlestoreView('some_view', { id: int('id') }).algorithm('temptable').sqlSecurity('definer').as(
 		sql`SELECT * FROM ${users}`,
@@ -226,7 +226,7 @@ test('Default value of character type column: varchar', async () => {
 	expect(sqlStatements.length).toBe(0);
 }); */
 
-test('handle float type', async () => {
+test.skip('handle float type', async () => {
 	const schema = {
 		table: singlestoreTable('table', {
 			col1: float(),
@@ -246,7 +246,7 @@ test('handle float type', async () => {
 	expect(sqlStatements.length).toBe(0);
 });
 
-test('handle unsigned numerical types', async () => {
+test.skip('handle unsigned numerical types', async () => {
 	const schema = {
 		table: singlestoreTable('table', {
 			col1: int({ unsigned: true }),

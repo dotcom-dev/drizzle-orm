@@ -1,5 +1,5 @@
-import { getTableName, is } from 'drizzle-orm';
-import { AnyPgTable } from 'drizzle-orm/pg-core';
+import { getTableName, is } from '@dotcom-dev/drizzle-orm';
+import { AnyPgTable } from '@dotcom-dev/drizzle-orm/pg-core';
 import {
 	createTableRelationsHelpers,
 	extractTablesRelationalConfig,
@@ -7,9 +7,9 @@ import {
 	One,
 	Relation,
 	Relations,
-} from 'drizzle-orm/relations';
+} from '@dotcom-dev/drizzle-orm/relations';
 import './@types/utils';
-import { toCamelCase } from 'drizzle-orm/casing';
+import { toCamelCase } from '@dotcom-dev/drizzle-orm/casing';
 import { Casing } from './cli/validations/common';
 import { assertUnreachable } from './global';
 import {
@@ -607,8 +607,8 @@ export const schemaToTypeScript = (schema: PgSchemaInternal, casing: Casing) => 
 		uniquePgImports.join(
 			', ',
 		)
-	} } from "drizzle-orm/pg-core"
-import { sql } from "drizzle-orm"\n\n`;
+	} } from "@dotcom-dev/drizzle-orm/pg-core"
+import { sql } from "@dotcom-dev/drizzle-orm"\n\n`;
 
 	let decalrations = schemaStatements;
 	decalrations += rolesStatements;

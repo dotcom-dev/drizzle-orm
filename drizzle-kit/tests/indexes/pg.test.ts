@@ -1,5 +1,5 @@
-import { sql } from 'drizzle-orm';
-import { index, pgTable, serial, text, vector } from 'drizzle-orm/pg-core';
+import { sql } from '@dotcom-dev/drizzle-orm';
+import { index, pgTable, serial, text, vector } from '@dotcom-dev/drizzle-orm/pg-core';
 import { JsonCreateIndexStatement } from 'src/jsonStatements';
 import { PgSquasher } from 'src/serializer/pgSchema';
 import { diffTestSchemas } from 'tests/schemaDiffer';

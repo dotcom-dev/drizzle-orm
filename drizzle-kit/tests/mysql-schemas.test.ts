@@ -1,4 +1,4 @@
-import { mysqlSchema, mysqlTable } from 'drizzle-orm/mysql-core';
+import { mysqlSchema, mysqlTable } from '@dotcom-dev/drizzle-orm/mysql-core';
 import { expect, test } from 'vitest';
 import { diffTestSchemasMysql } from './schemaDiffer';
 

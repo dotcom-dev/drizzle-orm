@@ -1,4 +1,4 @@
-import { foreignKey, index, int, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import { foreignKey, index, int, integer, sqliteTable, text, uniqueIndex } from '@dotcom-dev/drizzle-orm/sqlite-core';
 import { JsonRecreateTableStatement } from 'src/jsonStatements';
 import { expect, test } from 'vitest';
 import { diffTestSchemasLibSQL } from './schemaDiffer';

@@ -7,7 +7,7 @@ import {
 	primaryKey,
 	sqliteTable,
 	text,
-} from 'drizzle-orm/sqlite-core';
+} from '@dotcom-dev/drizzle-orm/sqlite-core';
 import { JsonCreateIndexStatement, JsonRecreateTableStatement } from 'src/jsonStatements';
 import { expect, test } from 'vitest';
 import { diffTestSchemasSqlite } from './schemaDiffer';

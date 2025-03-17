@@ -1,4 +1,4 @@
-import { sql } from 'drizzle-orm';
+import { sql } from '@dotcom-dev/drizzle-orm';
 import {
 	AnyPgColumn,
 	foreignKey,
@@ -16,7 +16,7 @@ import {
 	unique,
 	uniqueIndex,
 	vector,
-} from 'drizzle-orm/pg-core';
+} from '@dotcom-dev/drizzle-orm/pg-core';
 import { expect, test } from 'vitest';
 import { diffTestSchemas } from './schemaDiffer';
 

@@ -77,7 +77,7 @@ export const generate = command({
 	},
 	handler: async (opts) => {
 		await assertOrmCoreVersion();
-		await assertPackages('drizzle-orm');
+		await assertPackages('@dotcom-dev/drizzle-orm');
 
 		// const parsed = cliConfigGenerate.parse(opts);
 
@@ -125,7 +125,7 @@ export const migrate = command({
 	},
 	handler: async (opts) => {
 		await assertOrmCoreVersion();
-		await assertPackages('drizzle-orm');
+		await assertPackages('@dotcom-dev/drizzle-orm');
 
 		const { dialect, schema, table, out, credentials } = opts;
 		try {
@@ -301,7 +301,7 @@ export const push = command({
 		return preparePushConfig(opts, from);
 	},
 	handler: async (config) => {
-		await assertPackages('drizzle-orm');
+		await assertPackages('@dotcom-dev/drizzle-orm');
 		await assertOrmCoreVersion();
 
 		const {
@@ -455,7 +455,7 @@ export const up = command({
 		await assertOrmCoreVersion();
 
 		const { out, dialect } = config;
-		await assertPackages('drizzle-orm');
+		await assertPackages('@dotcom-dev/drizzle-orm');
 
 		if (dialect === 'postgresql') {
 			upPgHandler(out);
@@ -528,7 +528,7 @@ export const pull = command({
 		return preparePullConfig(opts, from);
 	},
 	handler: async (config) => {
-		await assertPackages('drizzle-orm');
+		await assertPackages('@dotcom-dev/drizzle-orm');
 		await assertOrmCoreVersion();
 
 		const {
@@ -689,7 +689,7 @@ export const studio = command({
 	},
 	handler: async (opts) => {
 		await assertOrmCoreVersion();
-		await assertPackages('drizzle-orm');
+		await assertPackages('@dotcom-dev/drizzle-orm');
 
 		assertStudioNodeVersion();
 
@@ -852,7 +852,7 @@ export const exportRaw = command({
 	},
 	handler: async (opts) => {
 		await assertOrmCoreVersion();
-		await assertPackages('drizzle-orm');
+		await assertPackages('@dotcom-dev/drizzle-orm');
 
 		const {
 			prepareAndExportPg,

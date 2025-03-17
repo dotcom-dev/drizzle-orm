@@ -1,4 +1,4 @@
-import { int, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { int, sqliteTable, text } from '@dotcom-dev/drizzle-orm/sqlite-core';
 import { diffTestSchemasSqlite } from 'tests/schemaDiffer';
 import { expect } from 'vitest';
 import { DialectSuite, run } from '../common';

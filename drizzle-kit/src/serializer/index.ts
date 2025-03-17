@@ -8,6 +8,7 @@ import type { MySqlSchemaInternal } from './mysqlSchema';
 import type { PgSchemaInternal } from './pgSchema';
 import { SingleStoreSchemaInternal } from './singlestoreSchema';
 import type { SQLiteSchemaInternal } from './sqliteSchema';
+import { GoogleSqlSchemaInternal } from './googlesqlSchema';
 
 export const serializeMySql = async (
 	path: string | string[],
@@ -68,6 +69,22 @@ export const serializeSingleStore = async (
 	const { tables /* views */ } = await prepareFromSingleStoreImports(filenames);
 
 	return generateSingleStoreSnapshot(tables, /* views, */ casing);
+};
+
+export const serializeGoogleSql = async (
+	path: string | string[],
+	casing: CasingType | undefined,
+): Promise<GoogleSqlSchemaInternal> => {
+	const filenames = prepareFilenames(path);
+
+	console.log(chalk.gray(`Reading schema files:\n${filenames.join('\n')}\n`));
+
+	const { prepareFromGoogleSqlImports } = await import('./googlesqlImports');
+	const { generateGoogleSqlSnapshot } = await import('./googlesqlSerializer');
+
+	const { tables, views } = await prepareFromGoogleSqlImports(filenames);
+
+	return generateGoogleSqlSnapshot(tables, views, casing);
 };
 
 export const prepareFilenames = (path: string | string[]) => {

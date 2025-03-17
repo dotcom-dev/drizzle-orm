@@ -1,11 +1,12 @@
 import { randomUUID } from 'crypto';
 import fs from 'fs';
 import { CasingType } from './cli/validations/common';
-import { serializeMySql, serializePg, serializeSingleStore, serializeSQLite } from './serializer';
+import { serializeGoogleSql, serializeMySql, serializePg, serializeSingleStore, serializeSQLite } from './serializer';
 import { dryMySql, MySqlSchema, mysqlSchema } from './serializer/mysqlSchema';
 import { dryPg, PgSchema, pgSchema, PgSchemaInternal } from './serializer/pgSchema';
 import { drySingleStore, SingleStoreSchema, singlestoreSchema } from './serializer/singlestoreSchema';
 import { drySQLite, SQLiteSchema, sqliteSchema } from './serializer/sqliteSchema';
+import { googlesqlSchema, dryGoogleSql, GoogleSqlSchema } from './serializer/googlesqlSchema';
 
 export const prepareMySqlDbPushSnapshot = async (
 	prev: MySqlSchema,
@@ -168,13 +169,32 @@ export const prepareSqliteMigrationSnapshot = async (
 	return { prev: prevSnapshot, cur: result, custom };
 };
 
-// TODO: SPANNER - implement
 export const prepareGoogleSqlMigrationSnapshot = async (
 	migrationFolders: string[],
 	schemaPath: string | string[],
 	casing: CasingType | undefined,
-): Promise<{ prev: MySqlSchema; cur: MySqlSchema; custom: MySqlSchema }> => {
-	throw new Error('Not implemented');
+): Promise<{ prev: GoogleSqlSchema; cur: GoogleSqlSchema; custom: GoogleSqlSchema }> => {
+	const prevSnapshot = googlesqlSchema.parse(
+		preparePrevSnapshot(migrationFolders, dryGoogleSql),
+	);
+	const serialized = await serializeGoogleSql(schemaPath, casing);
+
+	const id = randomUUID();
+	const idPrev = prevSnapshot.id;
+
+	const { version, dialect, ...rest } = serialized;
+	const result: GoogleSqlSchema = { version, dialect, id, prevId: idPrev, ...rest };
+
+	const { id: _ignoredId, prevId: _ignoredPrevId, ...prevRest } = prevSnapshot;
+
+	// that's for custom migrations, when we need new IDs, but old snapshot
+	const custom: GoogleSqlSchema = {
+		id,
+		prevId: idPrev,
+		...prevRest,
+	};
+
+	return { prev: prevSnapshot, cur: result, custom };
 };
 
 export const fillPgSnapshot = ({

@@ -1,5 +1,5 @@
 {
-	"name": "drizzle-kit",
+	"name": "@dotcom-dev/drizzle-kit",
 	"version": "0.30.5",
 	"homepage": "https://orm.drizzle.team",
 	"keywords": [

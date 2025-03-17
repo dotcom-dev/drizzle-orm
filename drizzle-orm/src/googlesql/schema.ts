@@ -24,11 +24,11 @@ export function isGoogleSqlSchema(obj: unknown): obj is GoogleSqlSchema {
 }
 
 /**
- * Create a MySQL schema.
+ * Create a GoogleSQL schema.
  * https://dev.mysql.com/doc/refman/8.0/en/create-database.html
  *
  * @param name googlesql use schema name
- * @returns MySQL schema
+ * @returns GoogleSQL schema
  */
 export function googlesqlDatabase<TName extends string>(name: TName) {
 	return new GoogleSqlSchema(name);

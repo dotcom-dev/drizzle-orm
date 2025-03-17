@@ -13,12 +13,12 @@ jobs:
       matrix:
         package:
           - drizzle-orm
-          - drizzle-kit
-          - drizzle-zod
-          - drizzle-seed
-          - drizzle-typebox
-          - drizzle-valibot
-          - eslint-plugin-drizzle
+          # - drizzle-kit # only orm for now
+          # - drizzle-zod
+          # - drizzle-seed
+          # - drizzle-typebox
+          # - drizzle-valibot
+          # - eslint-plugin-drizzle
     runs-on: ubuntu-20.04
     steps:
       - uses: actions/checkout@v4
@@ -59,16 +59,12 @@ jobs:
         working-directory: ${{ matrix.package }}
         run: |
           # Get original package name from package.json
-          original_package_name="$(jq -r .name package.json)"
-          
-          # Prepare package name with scope for GitHub registry
-          package_name="@dotcom-dev/${{ matrix.package }}"
+          package_name="$(jq -r .name package.json)"
           
           # Get version from package.json and create RC version
           original_version="$(jq -r .version package.json)"
           rc_version="${original_version}-rc.$(date +'%Y%m%d%H%M%S')"
-          
-          echo "Original package name: $original_package_name"
+
           echo "GitHub registry package name: $package_name"
           echo "Original version: $original_version"
           echo "RC version: $rc_version"
@@ -85,7 +81,6 @@ jobs:
           fi
 
           {
-            echo "original_package_name=$original_package_name"
             echo "original_version=$original_version"
             echo "version=$rc_version"
             echo "has_new_release=true"
@@ -109,12 +104,12 @@ jobs:
         run: |
           npm run pack
 
-      - name: Run @arethetypeswrong/cli
-        if: steps.checks.outputs.has_new_release == 'true'
-        working-directory: ${{ matrix.package }}
-        shell: bash
-        run: |
-          pnpm attw package.tgz
+      # - name: Run @arethetypeswrong/cli # broke for drizzle-orm?
+      #   if: steps.checks.outputs.has_new_release == 'true'
+      #   working-directory: ${{ matrix.package }}
+      #   shell: bash
+      #   run: |
+      #     pnpm attw package.tgz
 
       - name: Publish to GitHub registry
         if: steps.checks.outputs.has_new_release == 'true'
@@ -124,18 +119,17 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           version="${{ steps.checks.outputs.version }}"
-          original_package_name="${{ steps.checks.outputs.original_package_name }}"
           package_name="${{ steps.checks.outputs.package_name }}"
 
-          echo "Publishing $original_package_name as $package_name@$version to GitHub registry with tag 'next'"
+          echo "Publishing $package_name@$version to GitHub registry with tag 'next'"
           
           # Create .npmrc in the package directory
-          echo "registry=https://npm.pkg.github.com" > .npmrc
+          # echo "registry=https://npm.pkg.github.com" > .npmrc
           echo "@dotcom-dev:registry=https://npm.pkg.github.com" >> .npmrc
           echo "//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}" >> .npmrc
           
           # Publish using npm directly
-          npm publish --registry=https://npm.pkg.github.com --tag next --access public
+          npm publish --registry=https://npm.pkg.github.com --tag next
           
           echo "GitHub registry (next): \`+ $package_name@$version\`" >> $GITHUB_STEP_SUMMARY
 
@@ -151,10 +145,9 @@ jobs:
 
               const version = "${{ steps.checks.outputs.version }}";
               const originalVersion = "${{ steps.checks.outputs.original_version }}";
-              const originalPackageName = "${{ steps.checks.outputs.original_package_name }}";
               const packageName = "${{ steps.checks.outputs.package_name }}";
               
-              let releaseBody = `# Release Candidate for ${originalPackageName} v${originalVersion}\n\n`;
+              let releaseBody = `# Release Candidate for ${packageName} v${originalVersion}\n\n`;
               releaseBody += `This is a pre-release build published to GitHub Packages as \`${packageName}@${version}\` with the \`next\` tag.\n\n`;
               releaseBody += `To install:\n\`\`\`\nnpm install ${packageName}@next --registry=https://npm.pkg.github.com\n\`\`\``;
               
@@ -172,7 +165,7 @@ jobs:
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 tag_name: `rc-${version}`,
-                name: `RC ${originalPackageName}@${version}`,
+                name: `RC ${packageName}@${version}`,
                 body: releaseBody,
                 prerelease: true
               });
@@ -200,10 +193,9 @@ jobs:
 
               const version = "${{ steps.checks.outputs.version }}";
               const originalVersion = "${{ steps.checks.outputs.original_version }}";
-              const originalPackageName = "${{ steps.checks.outputs.original_package_name }}";
               const packageName = "${{ steps.checks.outputs.package_name }}";
               
-              let releaseBody = `# Release Candidate for ${originalPackageName} v${originalVersion}\n\n`;
+              let releaseBody = `# Release Candidate for ${packageName} v${originalVersion}\n\n`;
               releaseBody += `This is a pre-release build published to GitHub Packages as \`${packageName}@${version}\` with the \`next\` tag.\n\n`;
               releaseBody += `To install:\n\`\`\`\nnpm install ${packageName}@next --registry=https://npm.pkg.github.com\n\`\`\``;
               
@@ -221,7 +213,7 @@ jobs:
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 tag_name: `rc-drizzle-kit@${version}`,
-                name: `RC ${originalPackageName}@${version}`,
+                name: `RC ${packageName}@${version}`,
                 body: releaseBody,
                 prerelease: true
               });

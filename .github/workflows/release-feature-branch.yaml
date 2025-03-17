@@ -4,6 +4,7 @@ on:
   push:
     branches-ignore:
       - main
+      - preview/spanner-googlesql
   pull_request: {}
 
 jobs:
@@ -158,7 +159,7 @@ jobs:
           if [[ ${{ github.event_name }} != "push" && "${{ github.event.pull_request.head.repo.full_name }}" != "${{ github.repository }}" ]]; then
             export SKIP_EXTERNAL_DB_TESTS=1
           fi
-          if [[ "${{ matrix.package }}" == "drizzle-orm" ]]; then
+          if [[ "${{ matrix.package }}" == "@dotcom-dev/drizzle-orm" ]]; then
             pnpm test --filter ${{ matrix.package }} --filter integration-tests
           else
             pnpm test --filter ${{ matrix.package }}

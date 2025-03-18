@@ -1,5 +1,5 @@
-import { is } from '@dotcom-dev/drizzle-orm';
-import { AnyGoogleSqlTable, GoogleSqlTable, GoogleSqlView } from '@dotcom-dev/drizzle-orm/googlesql';
+import { is } from 'drizzle-orm';
+import { AnyGoogleSqlTable, GoogleSqlTable, GoogleSqlView } from 'drizzle-orm/googlesql';
 import { safeRegister } from '../cli/commands/utils';
 
 export const prepareFromExports = (exports: Record<string, unknown>) => {

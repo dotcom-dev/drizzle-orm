@@ -118,9 +118,6 @@ export class GoogleSqlDialect {
 	}
 
 	buildDeleteQuery({ table, where, returning }: GoogleSqlDeleteConfig): SQL {
-		// TODO - SPANNER: verify if WITH on delete clause is supported in Spanner. By the docs, it is not supported. https://cloud.google.com/spanner/docs/reference/standard-sql/dml-syntax#delete-statement
-		// const withSql = this.buildWithCTE(withList);
-
 		const returningSql = returning
 			? sql` then return ${this.buildSelection(returning, { isSingleTable: true })}`
 			: undefined;
@@ -152,9 +149,6 @@ export class GoogleSqlDialect {
 	}
 
 	buildUpdateQuery({ table, set, where, returning }: GoogleSqlUpdateConfig): SQL {
-		// TODO - SPANNER: verify if this is supported. By the docs, it is not. https://cloud.google.com/spanner/docs/reference/standard-sql/dml-syntax#update-statement
-		// const withSql = this.buildWithCTE(withList);
-
 		const setSql = this.buildUpdateSet(table, set);
 
 		const returningSql = returning
@@ -471,11 +465,15 @@ export class GoogleSqlDialect {
 	}
 
 	buildInsertQuery(
-		{ table, values: valuesOrSelect, ignore, update, select }: GoogleSqlInsertConfig,
+		{ table, values: valuesOrSelect, ignore, update, select, returning }: GoogleSqlInsertConfig,
 	): { sql: SQL; generatedIds: Record<string, unknown>[] } {
 		if (update && ignore) {
 			throw new Error('Cannot use "ignore" and "update" at the same time');
 		}
+
+		const returningSql = returning
+		? sql` then return ${this.buildSelection(returning, { isSingleTable: true })}`
+		: undefined;
 
 		// const isSingleValue = values.length === 1;
 		const valuesSqlList: ((SQLChunk | SQL)[] | SQL)[] = [];
@@ -542,10 +540,8 @@ export class GoogleSqlDialect {
 
 		const updateSql = update ? sql` update` : undefined;
 
-		// TODO: SPANNER - support "THEN RETURN ..." clause. https://cloud.google.com/spanner/docs/reference/standard-sql/dml-syntax#insert_with_then_return_examples
-
 		return {
-			sql: sql`insert${ignoreSql}${updateSql} into ${table} ${insertOrder} ${valuesSql}`,
+			sql: sql`insert${ignoreSql}${updateSql} into ${table} ${insertOrder} ${valuesSql} ${returningSql}`,
 			generatedIds: generatedIdsResponse,
 		};
 	}

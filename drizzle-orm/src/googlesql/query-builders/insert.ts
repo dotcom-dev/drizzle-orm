@@ -346,14 +346,14 @@ export class GoogleSqlInsertBase<
 		return this.prepare().execute(placeholderValues);
 	};
 
-	private createIterator = (): ReturnType<this['prepare']>['iterator'] => {
-		const self = this;
-		return async function*(placeholderValues) {
-			yield* self.prepare().iterator(placeholderValues);
-		};
-	};
+	// private createIterator = (): ReturnType<this['prepare']>['iterator'] => {
+	// 	const self = this;
+	// 	return async function*(placeholderValues) {
+	// 		yield* self.prepare().iterator(placeholderValues);
+	// 	};
+	// };
 
-	iterator = this.createIterator();
+	// iterator = this.createIterator();
 
 	$dynamic(): GoogleSqlInsertDynamic<this> {
 		return this as any;

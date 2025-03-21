@@ -1032,14 +1032,14 @@ export class GoogleSqlSelectBase<
 		return this.prepare().execute(placeholderValues);
 	}) as ReturnType<this['prepare']>['execute'];
 
-	private createIterator = (): ReturnType<this['prepare']>['iterator'] => {
-		const self = this;
-		return async function*(placeholderValues) {
-			yield* self.prepare().iterator(placeholderValues);
-		};
-	};
+	// private createIterator = (): ReturnType<this['prepare']>['iterator'] => {
+	// 	const self = this;
+	// 	return async function*(placeholderValues) {
+	// 		yield* self.prepare().iterator(placeholderValues);
+	// 	};
+	// };
 
-	iterator = this.createIterator();
+	// iterator = this.createIterator();
 }
 
 applyMixins(GoogleSqlSelectBase, [QueryPromise]);

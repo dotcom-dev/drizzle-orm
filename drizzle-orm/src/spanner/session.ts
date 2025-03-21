@@ -1,15 +1,3 @@
-import type { Connection as CallbackConnection } from 'mysql2';
-import type {
-	Connection,
-	FieldPacket,
-	OkPacket,
-	Pool,
-	PoolConnection,
-	QueryOptions,
-	ResultSetHeader,
-	RowDataPacket,
-} from 'mysql2/promise';
-import { once } from 'node:events';
 import { Column } from '~/column.ts';
 import { entityKind, is } from '~/entity.ts';
 import type { GoogleSqlDialect } from '~/googlesql/dialect.ts';
@@ -28,26 +16,116 @@ import {
 import type { Logger } from '~/logger.ts';
 import { NoopLogger } from '~/logger.ts';
 import type { RelationalSchemaConfig, TablesRelationalConfig } from '~/relations.ts';
-import { fillPlaceholders, sql } from '~/sql/sql.ts';
+import { fillPlaceholders } from '~/sql/sql.ts';
 import type { Query, SQL } from '~/sql/sql.ts';
 import { type Assume, mapResultRow } from '~/utils.ts';
+import type { Database, Snapshot, Transaction } from '@google-cloud/spanner';
+import type { ExecuteSqlRequest, RunResponse } from '@google-cloud/spanner/build/src/transaction';
+import type { Row } from '@google-cloud/spanner/build/src/partial-result-stream';  
 
-export type SpannerClient = Pool | Connection;
+export type SpannerClient = Database;
 
-export type GoogleSqlRawQueryResult = [ResultSetHeader, FieldPacket[]];
-export type GoogleSqlQueryResultType = RowDataPacket[][] | RowDataPacket[] | OkPacket | OkPacket[] | ResultSetHeader;
+type Rows = RunResponse[0];
+type ResultSetStats = RunResponse[1];
+type ResultSetMetadata = RunResponse[2];
+type RawRow = any[];
+
+type RawRows = RawRow[];
+
+function isArrayRows(rows: Rows): rows is Row[] {
+	return rows.length === 0 || Array.isArray(rows[0]);
+}
+
+function spannerRowsToRaw(rows: Rows): RawRows {
+	// TODO: SPANNER - maybe this kind of check is not needed if we are 100% that `json: true` is NEVER set.
+	if (!isArrayRows(rows)) {
+		throw new Error('Expected row as array of Fields, not JSON.');
+	}
+	return rows.map((row) => row.map(col => col.value));
+}
+
+// export type GoogleSqlRawQueryResult = [ResultSetStats, ResultSetMetadata[]];
+// export type GoogleSqlQueryResultType = "TODO: COME BACK TO THIS" | RowDataPacket[][] | RowDataPacket[] | ResultSetStats;
+// export type GoogleSqlQueryResult<
+// 	T = any,
+// > = [T extends ResultSetStats ? T : T[], ResultSetMetadata[]];
+
+
+export type GoogleSqlRawQueryResult = [ResultSetStats, ResultSetMetadata];
+export type GoogleSqlQueryResultType = "TODO: COME BACK TO THIS" | Rows; //RowDataPacket[][] | RowDataPacket[] | ResultSetStats;
 export type GoogleSqlQueryResult<
 	T = any,
-> = [T extends ResultSetHeader ? T : T[], FieldPacket[]];
+> = [T[], ResultSetStats, ResultSetMetadata];
+
+// TODO: SPANNER - come back to this. see how to pass instance and database as config
+// function getSpannerDB(client: SpannerClient) {
+// 	return client.instance('my-instance-id').database('my-database-id')
+// }
+
+// function withSpannerDB<T>(client: SpannerClient, fn: (db: ReturnType<typeof getSpannerDB>) => Promise<T>): Promise<T> {
+// 	let db;
+// 	try {
+// 		db = getSpannerDB(client);
+// 		return fn(db);
+// 	} finally {
+// 		db?.close();
+// 	}
+// }
+
+/************************   MYSQL TYPES  *************************/
+
+// declare interface RowDataPacket {
+// 	constructor: {
+// 			name: 'RowDataPacket'
+// 	};
+// 	[column: string]: any;
+// 	[column: number]: any;
+// }
+
+// // For INSERT, UPDATE, DELETE, TRUNCATE, etc.:
+// declare interface ResultSetHeader {
+// 	constructor: {
+// 			name: 'ResultSetHeader'
+// 	};
+// 	affectedRows: number;
+// 	fieldCount: number;
+// 	info: string;
+// 	insertId: number;
+// 	serverStatus: number;
+// 	warningStatus: number;
+// 	changedRows?: number;
+// }
+
+// declare interface FieldPacket {
+// 	constructor: {
+// 			name: 'FieldPacket'
+// 	};
+// 	catalog: string;
+// 	charsetNr: number;
+// 	db: string;
+// 	decimals: number;
+// 	default: any;
+// 	flags: number;
+// 	length: number;
+// 	name: string;
+// 	orgName: string;
+// 	orgTable: string;
+// 	protocol41: boolean;
+// 	table: string;
+// 	type: number;
+// 	zerofill: boolean;
+// }
+
+/*************************************************/
 
 export class SpannerPreparedQuery<T extends GoogleSqlPreparedQueryConfig> extends GoogleSqlPreparedQuery<T> {
 	static override readonly [entityKind]: string = 'SpannerPreparedQuery';
 
-	private rawQuery: QueryOptions;
-	private query: QueryOptions;
+	private rawQuery: ExecuteSqlRequest;
+	private query: ExecuteSqlRequest;
 
 	constructor(
-		private client: SpannerClient,
+		private client: SpannerClient | Snapshot | Transaction,
 		queryString: string,
 		private params: unknown[],
 		private logger: Logger,
@@ -62,26 +140,17 @@ export class SpannerPreparedQuery<T extends GoogleSqlPreparedQueryConfig> extend
 		this.rawQuery = {
 			sql: queryString,
 			// rowsAsArray: true,
-			typeCast: function(field: any, next: any) {
-				if (field.type === 'TIMESTAMP' || field.type === 'DATETIME' || field.type === 'DATE') {
-					return field.string();
-				}
-				return next();
-			},
+			json: true
 		};
 		this.query = {
 			sql: queryString,
-			rowsAsArray: true,
-			typeCast: function(field: any, next: any) {
-				if (field.type === 'TIMESTAMP' || field.type === 'DATETIME' || field.type === 'DATE') {
-					return field.string();
-				}
-				return next();
-			},
+			json: false,
 		};
 	}
 
 	async execute(placeholderValues: Record<string, unknown> = {}): Promise<T['execute']> {
+		// TODO: SPANNER - wrapper for fillPlaceholders
+		// TODO: SPANNER - come back to "params". As it is probably an array of values, we should transform it into a object of p0, p1, p2, pN keys
 		const params = fillPlaceholders(this.params, placeholderValues);
 
 		this.logger.logQuery(this.rawQuery.sql, params);
@@ -89,16 +158,24 @@ export class SpannerPreparedQuery<T extends GoogleSqlPreparedQueryConfig> extend
 		const { fields, client, rawQuery, query, joinsNotNullableMap, customResultMapper, returningIds, generatedIds } =
 			this;
 		if (!fields && !customResultMapper) {
-			const res = await client.query<any>(rawQuery, params);
-			const insertId = res[0].insertId;
-			const affectedRows = res[0].affectedRows;
+			// const res = await client.query<any>(rawQuery, params);
+	
+			const [rows, stats, metadata] = await client.run({
+				sql: rawQuery.sql,
+				params,			
+			});
+
 			// for each row, I need to check keys from
 			if (returningIds) {
+				// const insertId = res[0].insertId;
+				const affectedRows = stats.rowCountExact ? Number.parseInt(`${stats.rowCountExact}`, 10) : rows.length;
+	
 				const returningResponse = [];
 				let j = 0;
-				for (let i = insertId; i < insertId + affectedRows; i++) {
+				// TODO: SPANNER - come back to this piece of code because my primate brain can't understand it right now
+				for (let i = 0; i < affectedRows; i++) {
 					for (const column of returningIds) {
-						const key = returningIds[0]!.path[0]!;
+						const key = returningIds[0]!.path[0]!; // WHY IS THIS ALWAYS 0? // uh maybe because it's the primary key?
 						if (is(column.field, Column)) {
 							// @ts-ignore
 							if (column.field.primary && column.field.autoIncrement) {
@@ -115,70 +192,82 @@ export class SpannerPreparedQuery<T extends GoogleSqlPreparedQueryConfig> extend
 
 				return returningResponse;
 			}
-			return res;
+			// TODO: SPANNER - come back to this. Should we return stats OR rows OR both?
+			return [stats, metadata];
 		}
 
-		const result = await client.query<any[]>(query, params);
-		const rows = result[0];
+		const result = await client.run({
+			...query,
+			params
+		});
+		const rawRows = spannerRowsToRaw(result[0]);
 
 		if (customResultMapper) {
-			return customResultMapper(rows);
+			return customResultMapper(rawRows);
 		}
 
-		return rows.map((row) => mapResultRow<T['execute']>(fields!, row, joinsNotNullableMap));
+		return rawRows.map((row) => mapResultRow<T['execute']>(fields!, row, joinsNotNullableMap));
 	}
 
-	async *iterator(
-		placeholderValues: Record<string, unknown> = {},
-	): AsyncGenerator<T['execute'] extends any[] ? T['execute'][number] : T['execute']> {
-		const params = fillPlaceholders(this.params, placeholderValues);
-		const conn = ((isPool(this.client) ? await this.client.getConnection() : this.client) as {} as {
-			connection: CallbackConnection;
-		}).connection;
+	// TODO: SPANNER - we don't need to support this for now
+	// async *iterator(
+	// 	placeholderValues: Record<string, unknown> = {},
+	// ): AsyncGenerator<T['execute'] extends any[] ? T['execute'][number] : T['execute']> {
+	// 	// TODO: SPANNER - wrapper for fillPlaceholders
+	// 	const params = fillPlaceholders(this.params, placeholderValues);
+	// 	// const conn = ((isPool(this.client) ? await this.client.getConnection() : this.client) as {} as {
+	// 	// 	connection: CallbackConnection;
+	// 	// }).connection;
 
-		const { fields, query, rawQuery, joinsNotNullableMap, client, customResultMapper } = this;
-		const hasRowsMapper = Boolean(fields || customResultMapper);
-		const driverQuery = hasRowsMapper ? conn.query(query, params) : conn.query(rawQuery, params);
+	// 	const conn = (this.client as {} as {
+	// 		connection: CallbackConnection;
+	// 	}).connection;
 
-		const stream = driverQuery.stream();
+	// 	this.client.requestStream
 
-		function dataListener() {
-			stream.pause();
-		}
+	// 	const { fields, query, rawQuery, joinsNotNullableMap, customResultMapper } = this;
+	// 	const hasRowsMapper = Boolean(fields || customResultMapper);
+	// 	const driverQuery = hasRowsMapper ? conn.query(query, params) : conn.query(rawQuery, params);
 
-		stream.on('data', dataListener);
+	// 	const stream = driverQuery.stream();
 
-		try {
-			const onEnd = once(stream, 'end');
-			const onError = once(stream, 'error');
+	// 	function dataListener() {
+	// 		stream.pause();
+	// 	}
 
-			while (true) {
-				stream.resume();
-				const row = await Promise.race([onEnd, onError, new Promise((resolve) => stream.once('data', resolve))]);
-				if (row === undefined || (Array.isArray(row) && row.length === 0)) {
-					break;
-				} else if (row instanceof Error) { // eslint-disable-line no-instanceof/no-instanceof
-					throw row;
-				} else {
-					if (hasRowsMapper) {
-						if (customResultMapper) {
-							const mappedRow = customResultMapper([row as unknown[]]);
-							yield (Array.isArray(mappedRow) ? mappedRow[0] : mappedRow);
-						} else {
-							yield mapResultRow(fields!, row as unknown[], joinsNotNullableMap);
-						}
-					} else {
-						yield row as T['execute'];
-					}
-				}
-			}
-		} finally {
-			stream.off('data', dataListener);
-			if (isPool(client)) {
-				conn.end();
-			}
-		}
-	}
+	// 	stream.on('data', dataListener);
+
+	// 	try {
+	// 		const onEnd = once(stream, 'end');
+	// 		const onError = once(stream, 'error');
+
+	// 		while (true) {
+	// 			stream.resume();
+	// 			const row = await Promise.race([onEnd, onError, new Promise((resolve) => stream.once('data', resolve))]);
+	// 			if (row === undefined || (Array.isArray(row) && row.length === 0)) {
+	// 				break;
+	// 			} else if (row instanceof Error) { // eslint-disable-line no-instanceof/no-instanceof
+	// 				throw row;
+	// 			} else {
+	// 				if (hasRowsMapper) {
+	// 					if (customResultMapper) {
+	// 						const mappedRow = customResultMapper([row as unknown[]]);
+	// 						yield (Array.isArray(mappedRow) ? mappedRow[0] : mappedRow);
+	// 					} else {
+	// 						yield mapResultRow(fields!, row as unknown[], joinsNotNullableMap);
+	// 					}
+	// 				} else {
+	// 					yield row as T['execute'];
+	// 				}
+	// 			}
+	// 		}
+	// 	} finally {
+	// 		stream.off('data', dataListener);
+	// 		// if (isPool(client)) {
+	// 		// 	conn.end();
+	// 		// }
+	// 	}
+	// }
 }
 
 export interface SpannerSessionOptions {
@@ -196,7 +285,7 @@ export class SpannerSession<
 	private mode: Mode;
 
 	constructor(
-		private client: SpannerClient,
+		private client: SpannerClient | Snapshot | Transaction,
 		dialect: GoogleSqlDialect,
 		private schema: RelationalSchemaConfig<TSchema> | undefined,
 		private options: SpannerSessionOptions,
@@ -233,67 +322,82 @@ export class SpannerSession<
 	 */
 	async query(query: string, params: unknown[]): Promise<GoogleSqlQueryResult> {
 		this.logger.logQuery(query, params);
-		const result = await this.client.query({
+	
+		const [rows, stats, metadata] = await this.client.run({
 			sql: query,
-			values: params,
-			rowsAsArray: true,
-			typeCast: function(field: any, next: any) {
-				if (field.type === 'TIMESTAMP' || field.type === 'DATETIME' || field.type === 'DATE') {
-					return field.string();
-				}
-				return next();
-			},
+			params,
 		});
-		return result;
+		return [rows, stats, metadata];
 	}
 
 	override all<T = unknown>(query: SQL): Promise<T[]> {
 		const querySql = this.dialect.sqlToQuery(query);
 		this.logger.logQuery(querySql.sql, querySql.params);
-		return this.client.execute(querySql.sql, querySql.params).then((result) => result[0]) as Promise<T[]>;
+		return this.client.run({ sql: querySql.sql, params: querySql.params}).then((result) => result[0]) as Promise<T[]>;
 	}
 
 	override async transaction<T>(
 		transaction: (tx: SpannerTransaction<TFullSchema, TSchema>) => Promise<T>,
 		config?: GoogleSqlTransactionConfig,
 	): Promise<T> {
-		const session = isPool(this.client)
-			? new SpannerSession(
-				await this.client.getConnection(),
-				this.dialect,
-				this.schema,
-				this.options,
-			)
-			: this;
-		const tx = new SpannerTransaction<TFullSchema, TSchema>(
-			this.dialect,
-			session as GoogleSqlSession<any, any, any, any>,
-			this.schema,
-			0,
-			this.mode,
-		);
-		if (config) {
-			const setTransactionConfigSql = this.getSetTransactionSQL(config);
-			if (setTransactionConfigSql) {
-				await tx.execute(setTransactionConfigSql);
-			}
-			const startTransactionSql = this.getStartTransactionSQL(config);
-			await (startTransactionSql ? tx.execute(startTransactionSql) : tx.execute(sql`begin`));
-		} else {
-			await tx.execute(sql`begin`);
+		if (typeof (this.client as Database).runTransactionAsync !== 'function') {
+			throw new Error('Nested transactions are not supported');
 		}
-		try {
-			const result = await transaction(tx);
-			await tx.execute(sql`commit`);
-			return result;
-		} catch (err) {
-			await tx.execute(sql`rollback`);
-			throw err;
-		} finally {
-			if (isPool(this.client)) {
-				(session.client as PoolConnection).release();
-			}
+
+		if (config?.accessMode === 'read only') {
+			return new Promise((resolve, reject) => {
+				(this.client as Database).getSnapshot(async (err, txClient) => {
+					if (err || !txClient) {
+						reject(err || new Error('Failed to get read-only transaction'));
+						return;
+					}
+					try {
+						const session = new SpannerSession<TFullSchema, TSchema>(
+							txClient,
+							this.dialect,
+							this.schema,
+							this.options,
+						);
+						const tx = new SpannerTransaction<TFullSchema, TSchema>(
+							this.dialect,
+							session as GoogleSqlSession<any, any, any, any>,
+							this.schema,
+							this.mode,
+						);
+						const result = await transaction(tx);
+						resolve(result);
+					} catch (err) {
+						reject(err);
+					} finally {
+						txClient.end();
+					}
+				});
+			});
 		}
+		return (this.client as Database).runTransactionAsync(async (txClient) => {
+			try {
+				const session = new SpannerSession<TFullSchema, TSchema>(
+					txClient,
+					this.dialect,
+					this.schema,
+					this.options,
+				);
+				const tx = new SpannerTransaction<TFullSchema, TSchema>(
+					this.dialect,
+					session as GoogleSqlSession<any, any, any, any>,
+					this.schema,
+					this.mode,
+				);
+				const result = await transaction(tx);
+				await txClient.commit();
+				return result;
+			} catch (err) {
+				await txClient.rollback();
+				throw err;	
+			}finally {
+				txClient.end();
+			}
+		});
 	}
 }
 
@@ -303,30 +407,30 @@ export class SpannerTransaction<
 > extends GoogleSqlTransaction<SpannerQueryResultHKT, SpannerPreparedQueryHKT, TFullSchema, TSchema> {
 	static override readonly [entityKind]: string = 'SpannerTransaction';
 
-	override async transaction<T>(transaction: (tx: SpannerTransaction<TFullSchema, TSchema>) => Promise<T>): Promise<T> {
-		const savepointName = `sp${this.nestedIndex + 1}`;
-		const tx = new SpannerTransaction<TFullSchema, TSchema>(
-			this.dialect,
-			this.session,
-			this.schema,
-			this.nestedIndex + 1,
-			this.mode,
-		);
-		await tx.execute(sql.raw(`savepoint ${savepointName}`));
-		try {
-			const result = await transaction(tx);
-			await tx.execute(sql.raw(`release savepoint ${savepointName}`));
-			return result;
-		} catch (err) {
-			await tx.execute(sql.raw(`rollback to savepoint ${savepointName}`));
-			throw err;
-		}
-	}
+	// override async transaction<T>(transaction: (tx: SpannerTransaction<TFullSchema, TSchema>) => Promise<T>): Promise<T> {
+	// 	const savepointName = `sp${this.nestedIndex + 1}`;
+	// 	const tx = new SpannerTransaction<TFullSchema, TSchema>(
+	// 		this.dialect,
+	// 		this.session,
+	// 		this.schema,
+	// 		this.nestedIndex + 1,
+	// 		this.mode,
+	// 	);
+	// 	await tx.execute(sql.raw(`savepoint ${savepointName}`));
+	// 	try {
+	// 		const result = await transaction(tx);
+	// 		await tx.execute(sql.raw(`release savepoint ${savepointName}`));
+	// 		return result;
+	// 	} catch (err) {
+	// 		await tx.execute(sql.raw(`rollback to savepoint ${savepointName}`));
+	// 		throw err;
+	// 	}
+	// }
 }
 
-function isPool(client: SpannerClient): client is Pool {
-	return 'getConnection' in client;
-}
+// function isPool(client: SpannerClient): client is Pool {
+// 	return 'getConnection' in client;
+// }
 
 export interface SpannerQueryResultHKT extends GoogleSqlQueryResultHKT {
 	type: GoogleSqlRawQueryResult;

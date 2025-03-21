@@ -1,5 +1,3 @@
-import type { Connection as CallbackConnection, Pool as CallbackPool, PoolOptions } from 'mysql2';
-import type { Connection, Pool } from 'mysql2/promise';
 import { entityKind } from '~/entity.ts';
 import { GoogleSqlDatabase } from '~/googlesql/db.ts';
 import { GoogleSqlDialect } from '~/googlesql/dialect.ts';
@@ -53,7 +51,7 @@ export type SpannerDrizzleConfig<TSchema extends Record<string, unknown> = Recor
 
 function construct<
 	TSchema extends Record<string, unknown> = Record<string, never>,
-	TClient extends Pool | Connection | CallbackPool | CallbackConnection = CallbackPool,
+	TClient extends SpannerClient = SpannerClient,
 >(
 	client: TClient,
 	config: SpannerDrizzleConfig<TSchema> = {},
@@ -68,14 +66,13 @@ function construct<
 		logger = config.logger;
 	}
 
-	const clientForInstance = isCallbackClient(client) ? client.promise() : client;
-
 	let schema: RelationalSchemaConfig<TablesRelationalConfig> | undefined;
 	if (config.schema) {
 		if (config.mode === undefined) {
+			// TODO: SPANNER - remove "mode" from the schema config
 			throw new DrizzleError({
 				message:
-					'You need to specify "mode": "planetscale" or "default" when providing a schema. Read more: https://orm.drizzle.team/docs/rqb#modes',
+					'You need to specify "mode": "default" when providing a schema. Read more: https://orm.drizzle.team/docs/rqb#modes',
 			});
 		}
 
@@ -92,7 +89,7 @@ function construct<
 
 	const mode = config.mode ?? 'default';
 
-	const driver = new SpannerDriver(clientForInstance as SpannerClient, dialect, { logger });
+	const driver = new SpannerDriver(client, dialect, { logger });
 	const session = driver.createSession(schema, mode);
 	const db = new SpannerDatabase(dialect, session, schema as any, mode) as SpannerDatabase<TSchema>;
 	(<any> db).$client = client;
@@ -100,69 +97,35 @@ function construct<
 	return db as any;
 }
 
-interface CallbackClient {
-	promise(): SpannerClient;
-}
-
-function isCallbackClient(client: any): client is CallbackClient {
-	return typeof client.promise === 'function';
-}
-
-export type AnySpannerConnection = Pool | Connection | CallbackPool | CallbackConnection;
-
 export function drizzle<
 	TSchema extends Record<string, unknown> = Record<string, never>,
-	TClient extends AnySpannerConnection = CallbackPool,
+	TClient extends SpannerClient = SpannerClient,
 >(
 	...params: [
-		TClient | string,
+		TClient
 	] | [
-		TClient | string,
+		TClient,
 		SpannerDrizzleConfig<TSchema>,
 	] | [
 		(
 			& SpannerDrizzleConfig<TSchema>
-			& ({
-				connection: string | PoolOptions;
-			} | {
+			& {
 				client: TClient;
-			})
+			}
 		),
 	]
 ): SpannerDatabase<TSchema> & {
 	$client: TClient;
 } {
-	if (typeof params[0] === 'string') {
-		// const connectionString = params[0]!;
-		// const instance = createPool({
-		// 	uri: connectionString,
-		// });
-
-		// return construct(instance, params[1]) as any;
-
-		return drizzle.mock(params[1]) as any;
-	}
-
 	if (isConfig(params[0])) {
-		// const { connection, client, ...drizzleConfig } = params[0] as
-		// 	& { connection?: PoolOptions | string; client?: TClient }
-		// 	& SpannerDrizzleConfig<TSchema>;
+		const { client, ...drizzleConfig } = params[0] as
+			& { client: TClient }
+			& SpannerDrizzleConfig<TSchema>;
 
-		// if (client) return construct(client, drizzleConfig) as any;
-
-		// const instance = typeof connection === 'string'
-		// 	? createPool({
-		// 		uri: connection,
-		// 	})
-		// 	: createPool(connection!);
-		// const db = construct(instance, drizzleConfig);
-
-		// return db as any;
-		return drizzle.mock(params[0] as SpannerDrizzleConfig<TSchema>) as any;
+		return construct(client, drizzleConfig) as any;
 	}
 
-	// return construct(params[0] as TClient, params[1] as SpannerDrizzleConfig<TSchema> | undefined) as any;
-	return drizzle.mock(params[1] as SpannerDrizzleConfig<TSchema>) as any;
+	return construct(params[0] as TClient, params[1] ?? undefined);
 }
 
 export namespace drizzle {

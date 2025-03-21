@@ -1,13 +1,13 @@
 import { entityKind } from '~/entity.ts';
 import { TransactionRollbackError } from '~/errors.ts';
 import type { RelationalSchemaConfig, TablesRelationalConfig } from '~/relations.ts';
-import { type Query, type SQL, sql } from '~/sql/sql.ts';
+import type { Query, SQL } from '~/sql/sql.ts';
 import type { Assume, Equal } from '~/utils.ts';
 import { GoogleSqlDatabase } from './db.ts';
 import type { GoogleSqlDialect } from './dialect.ts';
 import type { SelectedFieldsOrdered } from './query-builders/select.types.ts';
 
-export type Mode = 'default' | 'planetscale';
+export type Mode = 'default';
 
 export interface GoogleSqlQueryResultHKT {
 	readonly $brand: 'GoogleSqlQueryResultHKT';
@@ -25,7 +25,7 @@ export type GoogleSqlQueryResultKind<TKind extends GoogleSqlQueryResultHKT, TRow
 
 export interface GoogleSqlPreparedQueryConfig {
 	execute: unknown;
-	iterator: unknown;
+	// iterator: unknown;
 }
 
 export interface GoogleSqlPreparedQueryHKT {
@@ -50,13 +50,13 @@ export abstract class GoogleSqlPreparedQuery<T extends GoogleSqlPreparedQueryCon
 
 	abstract execute(placeholderValues?: Record<string, unknown>): Promise<T['execute']>;
 
-	abstract iterator(placeholderValues?: Record<string, unknown>): AsyncGenerator<T['iterator']>;
+	// abstract iterator(placeholderValues?: Record<string, unknown>): AsyncGenerator<T['iterator']>;
 }
 
 export interface GoogleSqlTransactionConfig {
-	withConsistentSnapshot?: boolean;
+	// withConsistentSnapshot?: boolean;
 	accessMode?: 'read only' | 'read write';
-	isolationLevel: 'read uncommitted' | 'read committed' | 'repeatable read' | 'serializable';
+	// isolationLevel: 'read uncommitted' | 'read committed' | 'repeatable read' | 'serializable'; // TODO: SPANNER - check if this is possible
 }
 
 export abstract class GoogleSqlSession<
@@ -98,30 +98,6 @@ export abstract class GoogleSqlSession<
 		transaction: (tx: GoogleSqlTransaction<TQueryResult, TPreparedQueryHKT, TFullSchema, TSchema>) => Promise<T>,
 		config?: GoogleSqlTransactionConfig,
 	): Promise<T>;
-
-	protected getSetTransactionSQL(config: GoogleSqlTransactionConfig): SQL | undefined {
-		const parts: string[] = [];
-
-		if (config.isolationLevel) {
-			parts.push(`isolation level ${config.isolationLevel}`);
-		}
-
-		return parts.length ? sql`set transaction ${sql.raw(parts.join(' '))}` : undefined;
-	}
-
-	protected getStartTransactionSQL(config: GoogleSqlTransactionConfig): SQL | undefined {
-		const parts: string[] = [];
-
-		if (config.withConsistentSnapshot) {
-			parts.push('with consistent snapshot');
-		}
-
-		if (config.accessMode) {
-			parts.push(config.accessMode);
-		}
-
-		return parts.length ? sql`start transaction ${sql.raw(parts.join(' '))}` : undefined;
-	}
 }
 
 export abstract class GoogleSqlTransaction<
@@ -136,7 +112,6 @@ export abstract class GoogleSqlTransaction<
 		dialect: GoogleSqlDialect,
 		session: GoogleSqlSession,
 		protected schema: RelationalSchemaConfig<TSchema> | undefined,
-		protected readonly nestedIndex: number,
 		mode: Mode,
 	) {
 		super(dialect, session, schema, mode);
@@ -146,10 +121,12 @@ export abstract class GoogleSqlTransaction<
 		throw new TransactionRollbackError();
 	}
 
-	/** Nested transactions (aka savepoints) only work with InnoDB engine. */
-	abstract override transaction<T>(
-		transaction: (tx: GoogleSqlTransaction<TQueryResult, TPreparedQueryHKT, TFullSchema, TSchema>) => Promise<T>,
-	): Promise<T>;
+	/** Nested transactions doesn't work at spanner*/ // TODO: SPANNER - there is a "workaround" for nested transactions on JDBC, check if it could also work here: https://cloud.google.com/spanner/docs/jdbc-session-mgmt-commands#savepoint_commands
+	override transaction<T>(
+		_transaction: (tx: GoogleSqlTransaction<TQueryResult, TPreparedQueryHKT, TFullSchema, TSchema>) => Promise<T>,
+	): never {
+		throw new Error('Nested transactions are not currently supported');
+	}
 }
 
 export interface PreparedQueryHKTBase extends GoogleSqlPreparedQueryHKT {

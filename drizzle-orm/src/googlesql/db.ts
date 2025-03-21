@@ -261,59 +261,7 @@ export class GoogleSqlDatabase<
 				distinct: true,
 			});
 		}
-
-		/**
-		 * Creates an update query.
-		 *
-		 * Calling this method without `.where()` clause will update all rows in a table. The `.where()` clause specifies which rows should be updated.
-		 *
-		 * Use `.set()` method to specify which values to update.
-		 *
-		 * See docs: {@link https://orm.drizzle.team/docs/update}
-		 *
-		 * @param table The table to update.
-		 *
-		 * @example
-		 *
-		 * ```ts
-		 * // Update all rows in the 'cars' table
-		 * await db.update(cars).set({ color: 'red' });
-		 *
-		 * // Update rows with filters and conditions
-		 * await db.update(cars).set({ color: 'red' }).where(eq(cars.brand, 'BMW'));
-		 * ```
-		 */
-		// function update<TTable extends GoogleSqlTable>(
-		// 	table: TTable,
-		// ): GoogleSqlUpdateBuilder<TTable, TQueryResult, TPreparedQueryHKT> {
-		// 	return new GoogleSqlUpdateBuilder(table, self.session, self.dialect, queries);
-		// }
-
-		/**
-		 * Creates a delete query.
-		 *
-		 * Calling this method without `.where()` clause will delete all rows in a table. The `.where()` clause specifies which rows should be deleted.
-		 *
-		 * See docs: {@link https://orm.drizzle.team/docs/delete}
-		 *
-		 * @param table The table to delete from.
-		 *
-		 * @example
-		 *
-		 * ```ts
-		 * // Delete all rows in the 'cars' table
-		 * await db.delete(cars);
-		 *
-		 * // Delete rows with filters and conditions
-		 * await db.delete(cars).where(eq(cars.color, 'green'));
-		 * ```
-		 */
-		// function delete_<TTable extends GoogleSqlTable>(
-		// 	table: TTable,
-		// ): GoogleSqlDeleteBase<TTable, TQueryResult, TPreparedQueryHKT> {
-		// 	return new GoogleSqlDeleteBase(table, self.session, self.dialect, queries);
-		// }
-
+	
 		return { select, selectDistinct };
 	}
 
@@ -490,47 +438,49 @@ export class GoogleSqlDatabase<
 
 export type GoogleSQLWithReplicas<Q> = Q & { $primary: Q };
 
-export const withReplicas = <
-	HKT extends GoogleSqlQueryResultHKT,
-	TPreparedQueryHKT extends PreparedQueryHKTBase,
-	TFullSchema extends Record<string, unknown>,
-	TSchema extends TablesRelationalConfig,
-	Q extends GoogleSqlDatabase<
-		HKT,
-		TPreparedQueryHKT,
-		TFullSchema,
-		TSchema extends Record<string, unknown> ? ExtractTablesWithRelations<TFullSchema> : TSchema
-	>,
->(
-	primary: Q,
-	replicas: [Q, ...Q[]],
-	getReplica: (replicas: Q[]) => Q = () => replicas[Math.floor(Math.random() * replicas.length)]!,
-): GoogleSQLWithReplicas<Q> => {
-	const select: Q['select'] = (...args: []) => getReplica(replicas).select(...args);
-	const selectDistinct: Q['selectDistinct'] = (...args: []) => getReplica(replicas).selectDistinct(...args);
-	const $count: Q['$count'] = (...args: [any]) => getReplica(replicas).$count(...args);
-	const $with: Q['with'] = (...args: []) => getReplica(replicas).with(...args);
 
-	const update: Q['update'] = (...args: [any]) => primary.update(...args);
-	const insert: Q['insert'] = (...args: [any]) => primary.insert(...args);
-	const $delete: Q['delete'] = (...args: [any]) => primary.delete(...args);
-	const execute: Q['execute'] = (...args: [any]) => primary.execute(...args);
-	const transaction: Q['transaction'] = (...args: [any, any]) => primary.transaction(...args);
+// TODO: SPANNER - check if "withReplicas" makes sense for Spanner
+// export const withReplicas = <
+// 	HKT extends GoogleSqlQueryResultHKT,
+// 	TPreparedQueryHKT extends PreparedQueryHKTBase,
+// 	TFullSchema extends Record<string, unknown>,
+// 	TSchema extends TablesRelationalConfig,
+// 	Q extends GoogleSqlDatabase<
+// 		HKT,
+// 		TPreparedQueryHKT,
+// 		TFullSchema,
+// 		TSchema extends Record<string, unknown> ? ExtractTablesWithRelations<TFullSchema> : TSchema
+// 	>,
+// >(
+// 	primary: Q,
+// 	replicas: [Q, ...Q[]],
+// 	getReplica: (replicas: Q[]) => Q = () => replicas[Math.floor(Math.random() * replicas.length)]!,
+// ): GoogleSQLWithReplicas<Q> => {
+// 	const select: Q['select'] = (...args: []) => getReplica(replicas).select(...args);
+// 	const selectDistinct: Q['selectDistinct'] = (...args: []) => getReplica(replicas).selectDistinct(...args);
+// 	const $count: Q['$count'] = (...args: [any]) => getReplica(replicas).$count(...args);
+// 	const $with: Q['with'] = (...args: []) => getReplica(replicas).with(...args);
 
-	return {
-		...primary,
-		update,
-		insert,
-		delete: $delete,
-		execute,
-		transaction,
-		$primary: primary,
-		select,
-		selectDistinct,
-		$count,
-		with: $with,
-		get query() {
-			return getReplica(replicas).query;
-		},
-	};
-};
+// 	const update: Q['update'] = (...args: [any]) => primary.update(...args);
+// 	const insert: Q['insert'] = (...args: [any]) => primary.insert(...args);
+// 	const $delete: Q['delete'] = (...args: [any]) => primary.delete(...args);
+// 	const execute: Q['execute'] = (...args: [any]) => primary.execute(...args);
+// 	const transaction: Q['transaction'] = (...args: [any, any]) => primary.transaction(...args);
+
+// 	return {
+// 		...primary,
+// 		update,
+// 		insert,
+// 		delete: $delete,
+// 		execute,
+// 		transaction,
+// 		$primary: primary,
+// 		select,
+// 		selectDistinct,
+// 		$count,
+// 		with: $with,
+// 		get query() {
+// 			return getReplica(replicas).query;
+// 		},
+// 	};
+// };

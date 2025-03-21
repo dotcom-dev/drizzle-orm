@@ -25,7 +25,7 @@ export function isGoogleSqlSchema(obj: unknown): obj is GoogleSqlSchema {
 
 /**
  * Create a GoogleSQL schema.
- * https://dev.mysql.com/doc/refman/8.0/en/create-database.html
+ * https://cloud.google.com/spanner/docs/named-schemas
  *
  * @param name googlesql use schema name
  * @returns GoogleSQL schema

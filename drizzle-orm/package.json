@@ -71,7 +71,8 @@
 		"postgres": ">=3",
 		"sql.js": ">=1",
 		"sqlite3": ">=5",
-		"gel": ">=2"
+		"gel": ">=2",
+		"@google-cloud/spanner": "^7.19.1"
 	},
 	"peerDependenciesMeta": {
 		"mysql2": {
@@ -157,12 +158,16 @@
 		},
 		"@prisma/client": {
 			"optional": true
+		},
+		"@google-cloud/spanner": {
+			"optional": true
 		}
 	},
 	"devDependencies": {
 		"@aws-sdk/client-rds-data": "^3.549.0",
 		"@cloudflare/workers-types": "^4.20241112.0",
 		"@electric-sql/pglite": "^0.2.12",
+		"@google-cloud/spanner": "^7.19.1",
 		"@libsql/client": "^0.10.0",
 		"@libsql/client-wasm": "^0.10.0",
 		"@miniflare/d1": "^2.14.4",

@@ -39,6 +39,10 @@ export class GoogleSqlFloat64<T extends ColumnBaseConfig<'number', 'GoogleSqlFlo
 	getSQLType(): string {
 		return 'float64';
 	}
+
+	override mapFromDriverValue(value: string | number): number {
+		return typeof value === 'number' ? value : Number(value);
+	}
 }
 
 export function float64(): GoogleSqlFloat64BuilderInitial<''>;

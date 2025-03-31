@@ -50,6 +50,8 @@ export abstract class GoogleSqlPreparedQuery<T extends GoogleSqlPreparedQueryCon
 
 	abstract execute(placeholderValues?: Record<string, unknown>): Promise<T['execute']>;
 
+	abstract executeDDL(placeholderValues?: Record<string, unknown>): Promise<void>;
+
 	// abstract iterator(placeholderValues?: Record<string, unknown>): AsyncGenerator<T['iterator']>;
 }
 
@@ -82,6 +84,13 @@ export abstract class GoogleSqlSession<
 			this.dialect.sqlToQuery(query),
 			undefined,
 		).execute();
+	}
+
+	async executeDDL(query: SQL): Promise<void> {
+		await this.prepareQuery<GoogleSqlPreparedQueryConfig, PreparedQueryHKTBase>(
+			this.dialect.sqlToQuery(query),
+			undefined,
+		).executeDDL();
 	}
 
 	abstract all<T = unknown>(query: SQL): Promise<T[]>;
@@ -121,7 +130,8 @@ export abstract class GoogleSqlTransaction<
 		throw new TransactionRollbackError();
 	}
 
-	/** Nested transactions doesn't work at spanner*/ // TODO: SPANNER - there is a "workaround" for nested transactions on JDBC, check if it could also work here: https://cloud.google.com/spanner/docs/jdbc-session-mgmt-commands#savepoint_commands
+	/** Nested transactions doesn't work at spanner*/
+	// TODO: SPANNER - there is a "workaround" for nested transactions on JDBC, check if it could also work here: https://cloud.google.com/spanner/docs/jdbc-session-mgmt-commands#savepoint_commands
 	override transaction<T>(
 		_transaction: (tx: GoogleSqlTransaction<TQueryResult, TPreparedQueryHKT, TFullSchema, TSchema>) => Promise<T>,
 	): never {

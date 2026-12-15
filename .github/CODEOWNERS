@@ -1,0 +1,4 @@
+# Owners come from the org owner custom property.
+# See https://github.com/dotcom-dev/core-infrastructure/blob/main/docs/guides/code-ownership.md
+
+*   @dotcom-dev/team-activation

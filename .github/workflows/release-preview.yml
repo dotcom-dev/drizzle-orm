@@ -2,12 +2,12 @@ name: Internal Release (preview)
 
 on: workflow_dispatch
 
-env:
-  GITHUB_TOKEN: ${{ secrets.GCP_GOWISH_GKE_GITHUB_ACCESS_TOKEN }}
-
 jobs:
   release:
-    permissions: write-all
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+      id-token: write
     strategy:
       fail-fast: false
       matrix:
@@ -26,7 +26,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '18.18'
-          registry-url: 'https://npm.pkg.github.com'
+          registry-url: 'https://europe-west1-npm.pkg.dev/gowish-devx/npm-packages/'
           scope: '@dotcom-dev'
 
       - uses: pnpm/action-setup@v3
@@ -58,7 +58,7 @@ jobs:
         shell: bash
         working-directory: ${{ matrix.package }}
         run: |
-          # Prepare package name with scope for GitHub registry
+          # Prepare package name with scope for Artifact Registry
           package_name="@dotcom-dev/${{ matrix.package }}"
           
           # Get version from package.json and create RC version
@@ -87,17 +87,17 @@ jobs:
             echo "package_name=$package_name"
           } >> $GITHUB_OUTPUT
 
-      - name: Update package.json for GitHub registry
+      - name: Update package.json for Artifact Registry
         if: steps.checks.outputs.has_new_release == 'true'
         working-directory: ${{ matrix.package }}
         shell: bash
         run: |
-          # Update package.json to use GitHub registry name format
+          # Update package.json to use Artifact Registry name format
           jq '.name = "@dotcom-dev/${{ matrix.package }}"' package.json > package.json.tmp
           mv package.json.tmp package.json
           
-          # Add publishConfig to ensure it goes to GitHub registry with next tag
-          jq '.publishConfig = {"registry": "https://npm.pkg.github.com", "access": "restricted", "tag": "next"}' package.json > package.json.tmp
+          # Add publishConfig to ensure it goes to Artifact Registry with next tag
+          jq '.publishConfig = {"registry": "https://europe-west1-npm.pkg.dev/gowish-devx/npm-packages/", "access": "restricted", "tag": "next"}' package.json > package.json.tmp
           mv package.json.tmp package.json
 
       - name: Build
@@ -123,20 +123,29 @@ jobs:
         run: |
           pnpm attw package.tgz
 
-      - name: Publish to GitHub registry
+      - id: gar
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: projects/875197491882/locations/global/workloadIdentityPools/gowish-ci-pool/providers/github-provider
+          service_account: ci-drizzle-orm@gowish-devx.iam.gserviceaccount.com
+          token_format: access_token
+          create_credentials_file: false
+          export_environment_variables: false
+
+      - name: Publish to Artifact Registry
         if: steps.checks.outputs.has_new_release == 'true'
         working-directory: ${{ matrix.package }}
         shell: bash
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ steps.gar.outputs.access_token }}
         run: |
           version="${{ steps.checks.outputs.version }}"
           package_name="${{ steps.checks.outputs.package_name }}"
 
-          echo "Publishing $package_name@$version to GitHub registry with tag 'next'"
+          echo "Publishing $package_name@$version to Artifact Registry with tag 'next'"
           npm run publish -- --tag next
 
-          echo "GitHub registry (next): \`+ $package_name@$version\`" >> $GITHUB_STEP_SUMMARY
+          echo "Artifact Registry (next): \`+ $package_name@$version\`" >> $GITHUB_STEP_SUMMARY
 
       - name: Create GitHub release for ORM package
         uses: actions/github-script@v6
